@@ -11,18 +11,19 @@ node_modules/.bin/tsc --noEmit          # verificación de tipos
 npm test -- --runInBand                 # Jest (preset react-native): store, API, caché, componentes
 npm start                               # Metro (solo desarrollo con servidor)
 
-# APK de prueba offline (incluye bundle JS embebido, firma debug, arm64-v8a)
-cd android && ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" ./gradlew -PreactNativeArchitectures=arm64-v8a :app:assembleRelease
+# APK + AAB de release con nombre versionado y fecha del día (minSdk 24, firma release)
+cd android && ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" ./gradlew -PreactNativeArchitectures=arm64-v8a :app:packageDatedRelease
 # Si Gradle falla por certificados Maven en Windows:
 #   añadir -Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE
 
-adb install -r android/app/build/outputs/apk/release/app-release.apk
+adb install -r "android/app/build/outputs/dist/WikiPotter-v1.1.1-2026-12-26.apk"
 
-# AAB para Google Play (firmado con el keystore de release)
+# Tareas individuales (conservan las rutas estándar que usa el CI)
+cd android && ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" ./gradlew -PreactNativeArchitectures=arm64-v8a :app:assembleRelease
 cd android && ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" ./gradlew -PreactNativeArchitectures=arm64-v8a :app:bundleRelease
 ```
 
-Salidas: `android/app/build/outputs/apk/release/app-release.apk` (~23 MB) y `android/app/build/outputs/bundle/release/app-release.aab` (~22 MB, no versionados).
+Salidas de `:app:packageDatedRelease`: `android/app/build/outputs/dist/WikiPotter-v<X.Y.Z>-<aaaa-MM-dd>.apk` y `.aab` (no versionados). También quedan `android/app/build/outputs/apk/release/WikiPotter-v<X.Y.Z>-<aaaa-MM-dd>.apk`, `android/app/build/outputs/bundle/release/app-release.aab` y `BuildConfig.BUILD_DATE` con la fecha de compilación. La versión (`versionCode`/`versionName`) se define al inicio de `android/app/build.gradle`.
 
 ## Flujo de commits
 
@@ -83,17 +84,18 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 - Pruebas de componentes con `react-test-renderer` 18.2.0 y preset `react-native` de Jest (config en `package.json`).
 - Accesibilidad: botones con `accessibilityRole="button"` y etiqueta descriptiva (Buscar, Hechizos, casas, tarjetas, Reintentar, Borrar búsqueda, Cerrar), imágenes con «Foto de …», campos con `accessibilityLabel`, títulos con `accessibilityRole="header"`, inicial decorativa oculta al lector de pantalla y `hitSlop` en botones pequeños.
 - Estados vacíos: búsqueda distingue «No hay personajes cargados…» de «No se encontraron personajes para «X»»; hechizos indica el texto buscado; casa/hechizo no encontrados centrados con barra de estado.
-- Versión 1.1.0 (versionCode 2). AAB generado en `android/app/build/outputs/bundle/release/app-release.aab` y verificado con `keytool -printcert -jarfile`: firmado por CN=WikiPotter, incluye `base/manifest/AndroidManifest.xml`, `base/assets/index.android.bundle` y `base/dex/classes.dex`.
+- Versión 1.1.1 (versionCode 3, minSdk 24 / Android 7.0+, targetSdk 35). `packageDatedRelease` genera `android/app/build/outputs/dist/WikiPotter-v1.1.1-2026-12-26.aab` (SHA-256 `2de65c1c…067ca5`) y `.apk` (SHA-256 `feab4966…3c26af1f`), firmados por `CN=WikiPotter` y verificados con `keytool -printcert -jarfile` y `aapt2 dump badging` (`minSdkVersion:'24'`, `versionCode='3'`, `versionName='1.1.1'`). El AAB incluye `base/manifest/AndroidManifest.xml`, `base/assets/index.android.bundle`, `base/dex/classes.dex`, `classes2.dex` y las 4 ABIs.
 - TypeScript sin errores; Jest 40/40 (8 suites).
 - SEO/publicación web (26-12-2026): el repo es **público** y GitHub Pages sirve solo `docs/` desde la rama `master` en https://gtamayoc.github.io/WikiPotter/ (todas las páginas, `robots.txt`, `sitemap.xml`, `og-image.png` responden 200).
 - Landing optimizada con la skill `seo` (addyosmani/web-quality-skills): `title`, `meta description`, Open Graph + Twitter `summary_large_image`, JSON-LD `MobileApplication` + `WebSite`, canónica y `lang="es"`. Las URLs canónicas, OG y sitemap apuntan a `https://gtamayoc.github.io/WikiPotter/`.
 - Búsqueda en Google: propiedad de prefijo de URL verificada en Search Console (meta `google-site-verification` en `docs/index.html` y archivo `docs/google7071a7847b4eeccc.html`); `sitemap.xml` enviado y en estado «Correcto».
 - `docs/privacidad.html` es la URL de política de privacidad para Play Console: https://gtamayoc.github.io/WikiPotter/privacidad.html
-- Paquete de la app: `com.giutaca123.wikipotter` (namespace, applicationId, `AndroidManifest`, `MainActivity.kt`/`MainApplication.kt` en `android/app/src/main/java/com/giutaca123/wikipotter/` y `docs/privacidad.html`). APK y AAB 1.1.0 recompilados, firmados con `CN=WikiPotter` (SHA-256 `7d2101fe…122c87`) y verificados con `apksigner` y `keytool`.
+- Paquete de la app: `com.giutaca123.wikipotter` (namespace, applicationId, `AndroidManifest`, `MainActivity.kt`/`MainApplication.kt` en `android/app/src/main/java/com/giutaca123/wikipotter/` y `docs/privacidad.html`). APK y AAB 1.1.1 recompilados, firmados con `CN=WikiPotter` (SHA-256 `7d2101fe…122c87`) y verificados con `keytool` y `aapt2`.
 - GitHub Actions: `.github/workflows/release.yml` publica APK, AAB y `SHA256SUMS.txt` en GitHub Releases con tags `v*` o ejecución manual. Los secretos (`ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) viven solo en GitHub Secrets; el workflow aborta si falta alguno o si la firma no es `CN=WikiPotter`.
 
 ## Trampas conocidas
 
+- Google Play exige `minSdkVersion` ≥ 24 (Android 7.0) para la protección automática: el AAB 1.1.0 (minSdk 21) fue rechazado por eso. `android/build.gradle` usa 24; no bajarlo. Con minSdk ≥ 23 las librerías nativas van sin comprimir en el APK, por eso el APK pasa de ~23 MB a ~56 MB (el AAB sigue en ~23 MB).
 - `react-native-screens` está fijado en `3.29.0`: versiones 3.37+ no compilan contra RN 0.73.
 - `android/build.gradle` sustituye `com.facebook.react:react-native` por `react-android:0.73.6` y fuerza `jvmTarget = 1.8`.
 - targetSdk 35 fuerza edge-to-edge: usar `SafeAreaView` de `react-native-safe-area-context` en pantallas sin cabecera.
@@ -114,9 +116,9 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 
 ## Estado: en espera (standby)
 
-El AAB 1.1.0 está listo pero la publicación en Google Play queda en pausa mientras el usuario prepara mejoras de contenido/funcionalidad. Antes de subirlo:
+El AAB 1.1.1 está listo pero la publicación en Google Play queda en pausa mientras el usuario prepara mejoras de contenido/funcionalidad. Antes de subirlo:
 
 1. Confirmar el keystore de release (respaldo de `android/keystore.properties` y `android/wikipotter-release.keystore`; si se genera uno nuevo, registrarlo como upload key en Play Console).
 2. Completar en Play Console ficha de tienda, política de privacidad (usar https://gtamayoc.github.io/WikiPotter/privacidad.html) y formulario Data Safety (la app usa internet y almacenamiento local, sin cuentas ni analítica).
-3. Subir `versionCode` en cada AAB nuevo (ahora 2 / 1.1.0).
+3. Subir `versionCode` en cada AAB nuevo (ahora 3 / 1.1.1). El 1.1.0 (versionCode 2) no se puede usar: Play lo rechazó por minSdk 21.
 4. Pendientes técnicos opcionales: contraste y tamaños táctiles (48 dp), pruebas de `HouseDetailScreen` y `SpellDetailScreen`, `bundleRelease` en el script de build si se quiere AAB + APK juntos.

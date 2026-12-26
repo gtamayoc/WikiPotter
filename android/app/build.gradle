@@ -1,5 +1,13 @@
+import java.text.SimpleDateFormat
+
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
+
+// Versión y fecha de compilación: se usan en el manifiesto, en BuildConfig
+// y en el nombre de los artefactos de release (WikiPotter-v<X.Y.Z>-<aaaa-MM-dd>).
+def appVersionCode = 3
+def appVersionName = "1.1.1"
+def buildDate = new SimpleDateFormat("yyyy-MM-dd").format(new Date())
 
 def bundleDir = layout.buildDirectory.dir('generated/bundle')
 def bundleRelease = tasks.register('bundleReleaseJs', Exec) {
@@ -39,14 +47,37 @@ android {
         applicationId "com.giutaca123.wikipotter"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.1.0"
+        versionCode appVersionCode
+        versionName appVersionName
+        buildConfigField "String", "BUILD_DATE", "\"${buildDate}\""
     }
     buildTypes {
         release { signingConfig hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug }
     }
+    // APK de release con versión y fecha: WikiPotter-vX.Y.Z-aaaa-MM-dd.apk
+    applicationVariants.all { variant ->
+        if (variant.buildType.name == 'release') {
+            variant.outputs.all {
+                outputFileName = "WikiPotter-v${variant.versionName}-${buildDate}.apk"
+            }
+        }
+    }
 }
 tasks.matching { it.name == 'preReleaseBuild' }.configureEach { dependsOn bundleRelease }
+
+// Copia el AAB (y el APK) de release con el nombre versionado + fecha en build/outputs/dist.
+// Las rutas estándar (app-release.aab / app-release.apk) se conservan para el CI.
+def datedReleaseDir = layout.buildDirectory.dir('outputs/dist')
+tasks.register('packageDatedRelease', Copy) {
+    group = 'build'
+    description = 'Genera el AAB y el APK de release con versión y fecha en el nombre'
+    dependsOn 'assembleRelease', 'bundleRelease'
+    from(layout.buildDirectory.file("outputs/bundle/release/app-release.aab")) {
+        rename { "WikiPotter-v${appVersionName}-${buildDate}.aab" }
+    }
+    from(layout.buildDirectory.file("outputs/apk/release/WikiPotter-v${appVersionName}-${buildDate}.apk"))
+    into datedReleaseDir
+}
 dependencies {
     implementation 'com.facebook.react:react-android:0.73.6'
     implementation 'com.facebook.react:hermes-android:0.73.6'

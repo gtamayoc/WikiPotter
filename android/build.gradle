@@ -4,7 +4,8 @@ buildscript {
     ext {
         kotlinVersion = "2.0.21"
         buildToolsVersion = "35.0.0"
-        minSdkVersion = 21
+        // Play exige mínimo API 24 (Android 7.0) para la protección automática
+        minSdkVersion = 24
         compileSdkVersion = 35
         targetSdkVersion = 35
         ndkVersion = "25.1.8937393"

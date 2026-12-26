@@ -74,8 +74,11 @@ jobs:
       - name: Verificar firma de release y paquete
         shell: bash
         run: |
-          APK=android/app/build/outputs/apk/release/app-release.apk
+          # El APK de release se nombra WikiPotter-v<X.Y.Z>-<aaaa-MM-dd>.apk (ver android/app/build.gradle)
+          APK=$(ls android/app/build/outputs/apk/release/WikiPotter-v*.apk 2>/dev/null | head -1)
           AAB=android/app/build/outputs/bundle/release/app-release.aab
+          test -s "$APK" || { echo "::error::No se encontró el APK versionado en android/app/build/outputs/apk/release/"; exit 1; }
+          test -s "$AAB" || { echo "::error::No se encontró el AAB en android/app/build/outputs/bundle/release/"; exit 1; }
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           APKSIGNER=$(find "$SDK/build-tools" -maxdepth 2 -name apksigner -type f 2>/dev/null | sort -V | tail -1)
           AAPT2=$(find "$SDK/build-tools" -maxdepth 2 -name aapt2 -type f 2>/dev/null | sort -V | tail -1)
@@ -103,7 +106,7 @@ jobs:
       - name: Generar checksums
         run: |
           cd android/app/build/outputs
-          sha256sum apk/release/app-release.apk bundle/release/app-release.aab | sed 's#  .*/#  #' > SHA256SUMS.txt
+          sha256sum apk/release/WikiPotter-v*.apk bundle/release/app-release.aab | sed 's#  .*/#  #' > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Publicar en GitHub Releases
@@ -114,6 +117,6 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
-            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/apk/release/WikiPotter-v*.apk
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/SHA256SUMS.txt
