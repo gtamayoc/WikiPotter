@@ -1,0 +1,36 @@
+# React Native
+node_modules/
+android/.gradle/
+android/app/build/
+android/app/.cxx/
+android/app/gradle.properties.keep
+ios/build/
+ios/Pods/
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Bundling
+metro.cache
+**/__meta__
+
+# Build outputs & temporary
+android/build/
+android/custom-truststore.jks
+android/setup-ssl.ps1
+android/gradle-distribution/
+android/gradle-distribution-bak/
+android/gradle-distribution-old/
+android/gradle-distribution-bak*/
+package-lock.json
+
+# Gradle local cache
+.gradle/
