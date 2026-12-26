@@ -28,7 +28,7 @@ Salida: `android/app/build/outputs/apk/release/app-release.apk` (~23 MB).
 | `index.js` | Entrada; importa `react-native-gesture-handler` y registra la app |
 | `App.tsx` | Envuelve `AppNavigator` en `SafeAreaProvider` (insets bajo edge-to-edge) |
 | `src/navigation/AppNavigator.tsx` | Stack: `Home` y `CharacterDetail` sin cabecera; `Search`, `HouseDetail`, `Spells`, `SpellDetail` con cabecera y bot√≥n atr√°s |
-| `src/screens/HomeScreen.tsx` | Carga personajes, casas y hechizos desde la API; accesos a Buscar y Hechizos; error con Reintentar; lista de 437 personajes |
+| `src/screens/HomeScreen.tsx` | Muestra la cachÈ al instante, refresca desde la API en segundo plano, guarda el resultado y ofrece Reintentar; accesos a Buscar y Hechizos |
 | `src/screens/SearchScreen.tsx` | B√∫squeda de personajes por nombre sobre el store |
 | `src/screens/CharacterDetailScreen.tsx` | Ficha del personaje desde el store; bot√≥n Cerrar vuelve atr√°s |
 | `src/screens/HouseDetailScreen.tsx` | Banner de la casa, fundador, animal, elemento, sala com√∫n, colores y miembros reales |
@@ -51,7 +51,8 @@ Salida: `android/app/build/outputs/apk/release/app-release.apk` (~23 MB).
 - Campos traducidos al espa√±ol: casa de sangre, especie, g√©nero, rol, fechas `dd/mm/aaaa` y descripci√≥n con patronus/varita/ojos/cabello.
 - Verificado en Samsung SM-A217M (Android 16): listado, b√∫squeda de personajes, ficha, casa con miembros, lista de hechizos con filtro y detalle de hechizo.
 - Descripciones de hechizos traducidas al espaÒol (77/77 del cat·logo actual de hp-api).
-- TypeScript sin errores; Jest 7/7.
+- CachÈ offline: al abrir sin red muestra la ˙ltima descarga (con aviso) y se refresca al recuperar conexiÛn con Reintentar o al reiniciar.
+- TypeScript sin errores; Jest 11/11.
 
 ## Trampas conocidas
 
@@ -60,6 +61,7 @@ Salida: `android/app/build/outputs/apk/release/app-release.apk` (~23 MB).
 - targetSdk 35 fuerza edge-to-edge: usar `SafeAreaView` de `react-native-safe-area-context` en pantallas sin cabecera.
 - hp-api es un servicio p√∫blico gratuito (onrender): puede tardar en despertar; timeout de Axios a 30 s.
 - hp-api no trae `type` ni `light` de hechizos ni fecha de muerte; esos campos quedan vac√≠os/ocultos. Las descripciones de hechizos vienen en ingl√©s.
+- La cachÈ guarda `characters` y `spells` ya normalizados; las casas siguen siendo cat·logo local. No hay TTL: se muestra la cachÈ y se intenta refrescar siempre.
 - La firma usa el keystore de debug; no sirve para publicar en Google Play.
 
 ## Pr√≥xima iteraci√≥n

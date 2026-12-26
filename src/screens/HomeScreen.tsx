@@ -15,6 +15,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {useAppStore} from '../store/useAppStore';
 import {getCharacters, getHouses, getSpells} from '../services/api';
 import {CharacterCard} from '../components/CharacterCard';
+import {readCatalogCache, saveCatalogCache} from '../services/cache';
 
 export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> = ({navigation}) => {
   const {
@@ -32,7 +33,6 @@ export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> 
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    setError(null);
     try {
       const [chars, houseList, spellList] = await Promise.all([
         getCharacters(),
@@ -42,16 +42,37 @@ export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> 
       setCharacters(chars);
       setHouses(houseList);
       setSpells(spellList);
+      setError(null);
+      await saveCatalogCache(chars, spellList);
     } catch {
-      setError('No se pudieron cargar los datos. Revisa tu conexiÃ³n.');
+      setError(
+        useAppStore.getState().characters.length > 0
+          ? 'Sin conexión: mostrando datos guardados.'
+          : 'No se pudieron cargar los datos. Revisa tu conexión.',
+      );
     } finally {
       setLoading(false);
     }
   }, [setCharacters, setHouses, setSpells, setLoading, setError]);
 
   useEffect(() => {
-    if (characters.length === 0) loadData();
-  }, [characters.length, loadData]);
+    let active = true;
+    const boot = async () => {
+      if (useAppStore.getState().characters.length === 0) {
+        const cached = await readCatalogCache();
+        if (active && cached) {
+          setCharacters(cached.characters);
+          setHouses(await getHouses());
+          setSpells(cached.spells);
+        }
+      }
+      if (active) loadData();
+    };
+    boot();
+    return () => {
+      active = false;
+    };
+  }, [loadData, setCharacters, setHouses, setSpells]);
 
   if (isLoading && characters.length === 0) {
     return (
@@ -100,6 +121,15 @@ export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> 
           </TouchableOpacity>
         </View>
       </View>
+
+      {error ? (
+        <View style={styles.offlineBanner}>
+          <Text style={styles.offlineText}>{error}</Text>
+          <TouchableOpacity onPress={loadData}>
+            <Text style={styles.retryText}>Reintentar</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
 
       <View style={styles.sectionTitle}>
         <Text style={styles.sectionText}>Casas de Hogwarts</Text>
@@ -186,6 +216,28 @@ const styles = StyleSheet.create({
   },
   actionText: {
     color: '#5E35B1',
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  offlineBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginHorizontal: 16,
+    marginTop: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: '#FFF3E0',
+  },
+  offlineText: {
+    flex: 1,
+    color: '#8D6E63',
+    fontSize: 13,
+    marginRight: 8,
+  },
+  retryText: {
+    color: '#7B1FA2',
     fontWeight: '700',
     fontSize: 13,
   },
