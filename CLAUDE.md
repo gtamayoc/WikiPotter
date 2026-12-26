@@ -80,6 +80,7 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 - Caché offline: al abrir sin red muestra la última descarga (con aviso) y se refresca automáticamente al volver la conexión (NetInfo) o con Reintentar. Caduca a las 24 h y las claves de versiones anteriores se eliminan solas.
 - Icono definitivo: rayo dorado sobre círculo morado (fondo `#7B1FA2`), adaptativo para Android 8+ y PNG para versiones anteriores.
 - Verificado en Samsung SM-A217M (Android 16): listado, búsqueda de personajes (coincidencias y estado vacío con «Zzz»), ficha, casa con miembros, lista de hechizos con filtro, detalle de hechizo, arranque en modo avión, aviso al perder red y refresco automático al recuperarla, icono en el lanzador y etiquetas `content-desc` en el volcado de UI.
+- Prueba de la 1.1.1 en dispositivo (26-12-2026, SM-A217M `R58NB3EF3ZB`): `adb install -r` de `WikiPotter-v1.1.1-2026-12-26.apk` sobre la 1.1.0 → **Success** (misma firma de release, conserva datos); instalada `versionCode=3`, `versionName=1.1.1`, `minSdk=24`, `targetSdk=35`; `am start -W .MainActivity` → `Status: ok` (544 ms) y `topResumedActivity` correcta; captura de pantalla confirma inicio con «Wiki Potter», «Buscar», «Hechizos (77)», casas, «Personajes (437)» y tarjetas con foto (Harry, Hermione, Ron, Draco, McGonagall, Cedric).
 - Firma de producción: `android/wikipotter-release.keystore` (PKCS12, alias `wikipotter`, válido 10000 días) con credenciales en `android/keystore.properties`, ambos ignorados por Git. Si falta el archivo, release vuelve al keystore de debug.
 - Pruebas de componentes con `react-test-renderer` 18.2.0 y preset `react-native` de Jest (config en `package.json`).
 - Accesibilidad: botones con `accessibilityRole="button"` y etiqueta descriptiva (Buscar, Hechizos, casas, tarjetas, Reintentar, Borrar búsqueda, Cerrar), imágenes con «Foto de …», campos con `accessibilityLabel`, títulos con `accessibilityRole="header"`, inicial decorativa oculta al lector de pantalla y `hitSlop` en botones pequeños.
@@ -117,9 +118,9 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 
 ## Estado: en espera (standby)
 
-El AAB 1.1.1 está listo pero la publicación en Google Play queda en pausa mientras el usuario prepara mejoras de contenido/funcionalidad. Antes de subirlo:
+El AAB 1.1.1 está listo para reintentar la subida en Google Play (minSdk 24 corregido, probado en dispositivo y regenerado con `packageDatedRelease`; antes la publicación quedó en pausa mientras el usuario prepara mejoras de contenido/funcionalidad). Antes de subirlo:
 
 1. Confirmar el keystore de release (respaldo de `android/keystore.properties` y `android/wikipotter-release.keystore`; si se genera uno nuevo, registrarlo como upload key en Play Console).
 2. Completar en Play Console ficha de tienda, política de privacidad (usar https://gtamayoc.github.io/WikiPotter/privacidad.html) y formulario Data Safety (la app usa internet y almacenamiento local, sin cuentas ni analítica).
 3. Subir `versionCode` en cada AAB nuevo (ahora 3 / 1.1.1). El 1.1.0 (versionCode 2) no se puede usar: Play lo rechazó por minSdk 21.
-4. Pendientes técnicos opcionales: contraste y tamaños táctiles (48 dp), pruebas de `HouseDetailScreen` y `SpellDetailScreen`, `bundleRelease` en el script de build si se quiere AAB + APK juntos.
+4. Pendientes técnicos opcionales: contraste y tamaños táctiles (48 dp), pruebas de `HouseDetailScreen` y `SpellDetailScreen`.
