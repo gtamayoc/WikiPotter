@@ -5,8 +5,8 @@ apply plugin: "org.jetbrains.kotlin.android"
 
 // Versión y fecha de compilación: se usan en el manifiesto, en BuildConfig
 // y en el nombre de los artefactos de release (WikiPotter-v<X.Y.Z>-<aaaa-MM-dd>).
-def appVersionCode = 3
-def appVersionName = "1.1.1"
+def appVersionCode = 4
+def appVersionName = "1.1.2"
 def buildDate = new SimpleDateFormat("yyyy-MM-dd").format(new Date())
 
 def bundleDir = layout.buildDirectory.dir('generated/bundle')
@@ -52,7 +52,13 @@ android {
         buildConfigField "String", "BUILD_DATE", "\"${buildDate}\""
     }
     buildTypes {
-        release { signingConfig hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug }
+        release {
+            signingConfig hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug
+            // R8/ProGuard: reduce tamaño y genera outputs/mapping/release/mapping.txt
+            // (archivo de desofuscación que Play pide subir junto al AAB)
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
     }
     // APK de release con versión y fecha: WikiPotter-vX.Y.Z-aaaa-MM-dd.apk
     applicationVariants.all { variant ->
@@ -76,6 +82,9 @@ tasks.register('packageDatedRelease', Copy) {
         rename { "WikiPotter-v${appVersionName}-${buildDate}.aab" }
     }
     from(layout.buildDirectory.file("outputs/apk/release/WikiPotter-v${appVersionName}-${buildDate}.apk"))
+    from(layout.buildDirectory.file("outputs/mapping/release/mapping.txt")) {
+        rename { "WikiPotter-v${appVersionName}-${buildDate}-mapping.txt" }
+    }
     into datedReleaseDir
 }
 dependencies {
