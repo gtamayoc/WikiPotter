@@ -39,6 +39,7 @@ Salida: `android/app/build/outputs/apk/release/app-release.apk` (~23 MB).
 | `src/store/useAppStore.ts` | Zustand: personajes, casas, hechizos, búsqueda |
 | `src/store/useAppStore.test.js` | Pruebas del store y del catálogo de casas |
 | `src/services/api.ts` | Cliente Axios contra hp-api y mapeadores `mapCharacter` / `mapSpell` |
+| `src/data/spellTranslations.ts` | Traducciones al espa�ol de las 77 descripciones de hechizos de hp-api, indexadas por nombre en min�sculas |
 | `src/services/api.test.js` | Pruebas de normalización de hp-api |
 | `src/data/houses.ts` | Catálogo local de las 4 casas (hp-api devuelve 404 en `/houses`) |
 | `src/types/index.ts` | Tipos e interfaz `RootStackParamList` |
@@ -49,7 +50,8 @@ Salida: `android/app/build/outputs/apk/release/app-release.apk` (~23 MB).
 - Datos reales de hp-api: `/characters` (437) y `/spells` (77). Las casas son catálogo local.
 - Campos traducidos al español: casa de sangre, especie, género, rol, fechas `dd/mm/aaaa` y descripción con patronus/varita/ojos/cabello.
 - Verificado en Samsung SM-A217M (Android 16): listado, búsqueda de personajes, ficha, casa con miembros, lista de hechizos con filtro y detalle de hechizo.
-- TypeScript sin errores; Jest 6/6.
+- Descripciones de hechizos traducidas al espa�ol (77/77 del cat�logo actual de hp-api).
+- TypeScript sin errores; Jest 7/7.
 
 ## Trampas conocidas
 

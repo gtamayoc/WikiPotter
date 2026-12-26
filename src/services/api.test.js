@@ -39,13 +39,19 @@ test('mapCharacter tolera campos ausentes', () => {
   expect(character.role).toBe('Mago');
 });
 
-test('mapSpell usa la descripción de la API como efecto', () => {
+test('mapSpell traduce la descripción al español', () => {
   const spell = mapSpell({id: 's1', name: 'Accio', description: 'Summons objects'});
   expect(spell).toMatchObject({
     incantation: 'Accio',
-    effect: 'Summons objects',
-    description: 'Summons objects',
+    effect: 'Atrae objetos hacia el lanzador.',
+    description: 'Atrae objetos hacia el lanzador.',
   });
+});
+
+test('mapSpell mantiene el texto original si el hechizo no está traducido', () => {
+  const spell = mapSpell({id: 's2', name: 'Hechizo nuevo', description: 'Does something'});
+  expect(spell.description).toBe('Does something');
+  expect(mapSpell({id: 's3', name: 'Vacío'}).description).toBe('');
 });
 
 test('una casa desconocida lanza error', async () => {

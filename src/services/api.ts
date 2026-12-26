@@ -1,6 +1,7 @@
 import axios, {AxiosInstance} from 'axios';
 import type {Character, House, Spell} from '../types';
 import {HOUSES} from '../data/houses';
+import {translateSpellDescription} from '../data/spellTranslations';
 
 /** API pública hp-api (https://hp-api.onrender.com). */
 export const API_BASE_URL = 'https://hp-api.onrender.com/api';
@@ -98,15 +99,18 @@ export const mapCharacter = (raw: RawCharacter): Character => ({
   description: descriptionOf(raw),
 });
 
-export const mapSpell = (raw: RawSpell): Spell => ({
-  id: raw.id,
-  name: raw.name,
-  incantation: raw.name,
-  type: '',
-  effect: raw.description ?? '',
-  light: null,
-  description: raw.description ?? '',
-});
+export const mapSpell = (raw: RawSpell): Spell => {
+  const description = translateSpellDescription(raw.name, raw.description);
+  return {
+    id: raw.id,
+    name: raw.name,
+    incantation: raw.name,
+    type: '',
+    effect: description,
+    light: null,
+    description,
+  };
+};
 
 export const getCharacters = async (): Promise<Character[]> => {
   const {data} = await api.get<RawCharacter[]>('/characters');
