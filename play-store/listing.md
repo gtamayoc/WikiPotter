@@ -1,0 +1,116 @@
+# Ficha de tienda — Google Play Console (WikiPotter 1.1.0)
+
+Textos listos para copiar y pegar en Play Console → **Crecimiento → Presencia en la tienda → Ficha de la tienda principal**. Todo en español (es-ES / es-419; idioma predeterminado de la ficha: **Español (España)** o **Español (Latinoamérica)**).
+
+## 1. Nombre de la app (máx. 30 caracteres)
+
+```
+WikiPotter: Wiki Harry Potter
+```
+
+29 caracteres. Incluye la marca y las palabras clave «Wiki» y «Harry Potter».
+
+## 2. Descripción breve (máx. 80 caracteres)
+
+```
+Personajes, casas y hechizos de Harry Potter en español, sin conexión.
+```
+
+70 caracteres. Aparece junto al nombre en los resultados de búsqueda de Play.
+
+## 3. Descripción completa (máx. 4000 caracteres)
+
+```
+¿Buscas una wiki de Harry Potter completa, en español y que funcione sin internet? WikiPotter reúne en tu Android a los personajes, las casas de Hogwarts y los hechizos del mundo mágico en una app ligera, rápida y gratis.
+
+• 437 PERSONAJES
+Consulta la ficha de cada personaje: casa (Gryffindor, Slytherin, Ravenclaw o Hufflepuff), tipo de sangre, especie, género, fecha de nacimiento, patronus, varita, ojos, cabello, actor y foto. Harry Potter, Hermione Granger, Ron Weasley, Draco Malfoy, Dumbledore, Snape, Voldemort, McGonagall y muchos más, ordenados para encontrar rápido a quien buscas.
+
+• LAS 4 CASAS DE HOGWARTS
+Gryffindor, Slytherin, Ravenclaw y Hufflepuff con su fundador, animal, elemento, sala común, colores y la lista real de sus miembros.
+
+• 77 HECHIZOS
+Desde Expecto Patronum hasta Expelliarmus, Avada Kedavra o Wingardium Leviosa: cada hechizo con su conjuro, efecto y descripción en español. Filtra por nombre al instante.
+
+• BÚSQUEDA INSTANTÁNEA
+Encuentra personajes escribiendo solo unas letras de su nombre y filtra hechizos por conjuro.
+
+• FUNCIONA SIN CONEXIÓN
+¿Estás en el metro, en un avión o sin datos? WikiPotter guarda la última descarga en tu teléfono y te muestra los personajes y hechizos igualmente. Al volver la conexión, se actualiza sola. La caché caduca a las 24 horas para mantener los datos al día.
+
+• LIGERA Y SIN EXTRAS
+Gratis, sin registro ni cuentas, sin anuncios y sin analítica. Solo pide dos permisos: internet (para descargar los datos) y estado de red (para avisarte cuando te quedas sin conexión). No accede a tus contactos, ubicación, cámara ni archivos.
+
+• EN ESPAÑOL
+Interfaz, fechas (dd/mm/aaaa) y descripciones de los hechizos traducidas al español.
+
+• DATOS ABIERTOS
+Los datos se obtienen en vivo de la API pública hp-api y se muestran con fines informativos.
+
+Aviso: WikiPotter es un proyecto no oficial hecho por fans, sin ánimo de lucro. Harry Potter y sus personajes son propiedad de J. K. Rowling y Warner Bros. Entertainment; esta app no está afiliada ni patrocinada por ellos.
+```
+
+2038 caracteres.
+
+## 4. Novedades de la versión 1.1.0 (máx. 500 caracteres)
+
+```
+Versión 1.1.0: modo sin conexión con caché de 24 horas, aviso al perder la red y actualización automática al recuperarla, búsqueda instantánea de personajes, filtro de hechizos, descripciones traducidas al español y mejoras de accesibilidad.
+```
+
+241 caracteres.
+
+## 5. Recursos gráficos (en `play-store/`)
+
+| Recurso | Archivo | Especificación Play |
+|---|---|---|
+| Icono de la app | `assets/icon-512.png` | 512×512, PNG de 32 bits |
+| Gráfico destacado | `assets/feature-graphic-1024x500.png` | 1024×500, PNG/JPEG sin transparencia |
+| Capturas de teléfono (6) | `screenshots/01-inicio.png` … `06-hechizo.png` | 720×1600 (9:20), tomadas en un Samsung SM-A217M con la app real |
+| Capturas alternativas 2:1 (6) | `screenshots-2x1/01-inicio.png` … `06-hechizo.png` | 720×1440, por si Play rechaza el ratio 9:20; son las mismas recortadas abajo |
+
+Orden sugerido: 01 inicio, 02 personaje, 04 casa, 05 hechizos, 06 hechizo, 03 búsqueda. No hay capturas de tablet ni de 7"/10" (opcionales si la app no las anuncia).
+
+## 6. Información de la ficha
+
+- **Política de privacidad**: `https://gtamayoc.github.io/WikiPotter/privacidad.html`
+- **Sitio web**: `https://gtamayoc.github.io/WikiPotter/`
+- **Correo electrónico de contacto**: `gtamayoc@ufpso.edu.co` (correo público; cámbialo si prefieres otro)
+- **Categoría**: Entretenimiento (alternativa: Educación)
+- **Etiquetas** (máx. 5): Harry Potter, Wiki, Películas, Libros, Fantasía
+- **Tipo de app**: Aplicación (no juego)
+- **Gratis / con anuncios**: Gratis, **sin anuncios**
+- **Países**: los que elija el desarrollador (España y Latinoamérica como mercados naturales)
+
+## 7. Formulario de Seguridad de los datos (Data Safety)
+
+Respuestas coherentes con `docs/privacidad.html` y el `AndroidManifest.xml`:
+
+- ¿Tu app recopila o comparte alguno de los tipos de datos de usuario obligatorios? **No**.
+- Recopilación y uso de datos: **ningún tipo marcado** (no hay ubicación, información personal, financiera, mensajes, contactos, salud, archivos ni identificadores del dispositivo).
+- ¿Los datos se recopilan o comparten? **No** → el resto de secciones (cifrado en tránsito, eliminación de datos, prácticas de seguridad) queda deshabilitado; en «Prácticas de seguridad» marcar **No** en recopilación.
+- ¿La app está dirigida a niños? Si se marca **Sí** se activa la política de Familias (requisitos extra). Recomendado: **No** (público general de 13 años en adelante).
+- La publicidad y la analítica de terceros: **No**.
+- Notas para la revisión (no visibles al público): «La app solo se conecta a la API pública hp-api.onrender.com para descargar datos de la wiki y a las URLs de imágenes que esa API devuelve. Guarda una caché local de 24 h (AsyncStorage). Sin cuentas, analítica ni publicidad.»
+
+## 8. Clasificación de contenido (cuestionario IARC)
+
+- Categoría: **Entretenimiento / Referencia**.
+- No hay contenido generado por el usuario, ni compras, ni ubicación, ni comunicación entre usuarios, ni juegos de azar.
+- Violencia: la app muestra texto sobre personajes y hechizos de ficción (incluye hechizos como «Avada Kedavra» descritos con palabras); responder con sinceridad (referencias fantásticas leves/no gráficas).
+- Resultado esperado: **Para todos (PEGI 3)** o **PEGI 7** según las respuestas; no hay contenido sexual, drogas, ni lenguaje sobrante.
+
+## 9. Acceso a la app
+
+- ¿Alguna parte requiere inicio de sesión? **No**: todas las funciones están disponibles sin cuenta.
+- Instrucciones para revisores: no hay datos de prueba que aportar; la app funciona directamente.
+
+## 10. Lista de verificación antes de publicar
+
+- [ ] Confirmar correo de contacto
+- [ ] Subir el AAB 1.1.0 (versionCode 2) en Producción
+- [ ] Pegar los 4 textos de las secciones 1–4
+- [ ] Subir icono 512, gráfico destacado y las 6 capturas
+- [ ] Pegar URL de política de privacidad y sitio web
+- [ ] Completar Data Safety (sección 7), clasificación de contenido (8) y acceso a la app (9)
+- [ ] Revisar países y publicar

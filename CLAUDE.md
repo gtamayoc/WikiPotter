@@ -67,6 +67,7 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 | `.claude/skills/git-commit` | Skill de commits Conventional Commits (copia portable de `.agents/skills/git-commit`) |
 | `docs/` | Landing pública y política de privacidad para GitHub Pages: `index.html`, `privacidad.html`, `styles.css`, `icon.png`, `og-image.png` (1200×630), `robots.txt`, `sitemap.xml`, `.nojekyll` y `google7071a7847b4eeccc.html` (verificación de Search Console) |
 | `README.md` | Presentación del proyecto con palabras clave, características, comandos y enlaces a la landing y la política de privacidad |
+| `play-store/` | Ficha de tienda para Play Console: `listing.md` (nombre, descripciones, novedades, Data Safety, clasificación y checklist), `assets/` (icono 512 y gráfico destacado 1024×500) y `screenshots/` + `screenshots-2x1/` (6 capturas reales del SM-A217M, 720×1600 y recorte 720×1440) |
 
 ## Estado actual (26-12-2026)
 
