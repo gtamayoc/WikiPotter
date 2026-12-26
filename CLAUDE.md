@@ -37,7 +37,7 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 | `index.js` | Entrada; importa `react-native-gesture-handler` y registra la app |
 | `App.tsx` | Envuelve `AppNavigator` en `SafeAreaProvider` (insets bajo edge-to-edge) |
 | `src/navigation/AppNavigator.tsx` | Stack: `Home` y `CharacterDetail` sin cabecera; `Search`, `HouseDetail`, `Spells`, `SpellDetail` con cabecera y botón atrás |
-| `src/screens/HomeScreen.tsx` | Muestra la caché al instante, refresca desde la API en segundo plano, guarda el resultado y ofrece Reintentar; accesos a Buscar y Hechizos |
+| `src/screens/HomeScreen.tsx` | Muestra la caché al instante, refresca desde la API en segundo plano, guarda el resultado y ofrece Reintentar; escucha NetInfo para refrescar solo al recuperar conexión; accesos a Buscar y Hechizos |
 | `src/screens/SearchScreen.tsx` | Búsqueda de personajes por nombre sobre el store |
 | `src/screens/CharacterDetailScreen.tsx` | Ficha del personaje con foto remota (fallback a inicial), datos y botón Cerrar |
 | `src/screens/HouseDetailScreen.tsx` | Banner de la casa, fundador, animal, elemento, sala común, colores y miembros reales |
@@ -54,7 +54,7 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 | `src/data/houses.ts` | Catálogo local de las 4 casas (hp-api devuelve 404 en `/houses`) |
 | `src/data/spellTranslations.ts` | Traducciones al español de las 77 descripciones de hechizos de hp-api, indexadas por nombre en minúsculas |
 | `src/types/index.ts` | Tipos e interfaz `RootStackParamList` |
-| `android/` | Proyecto Gradle; `app/build.gradle` genera el bundle JS en `assembleRelease` |
+| `android/` | Proyecto Gradle; `app/build.gradle` genera el bundle JS en `assembleRelease`; icono adaptativo en `res/mipmap-anydpi-v26` + `res/drawable/ic_launcher_foreground.xml` y PNG heredados en `res/mipmap-*` |
 | `.claude/skills/git-commit` | Skill de commits Conventional Commits (copia portable de `.agents/skills/git-commit`) |
 
 ## Estado actual (26-12-2026)
@@ -63,8 +63,9 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 - Campos traducidos al español: casa de sangre, especie, género, rol, fechas `dd/mm/aaaa` y descripción con patronus/varita/ojos/cabello.
 - Descripciones de hechizos traducidas al español (77/77).
 - `CharacterDetailScreen` muestra la foto remota del personaje (180×220) con fallback a la inicial si no existe o falla la carga.
-- Caché offline: al abrir sin red muestra la última descarga (con aviso) y se refresca al recuperar conexión con Reintentar o al reiniciar.
-- Verificado en Samsung SM-A217M (Android 16): listado, búsqueda de personajes, ficha, casa con miembros, lista de hechizos con filtro, detalle de hechizo y arranque en modo avión.
+- Caché offline: al abrir sin red muestra la última descarga (con aviso) y se refresca automáticamente al volver la conexión (NetInfo) o con Reintentar.
+- Icono definitivo: rayo dorado sobre círculo morado (fondo `#7B1FA2`), adaptativo para Android 8+ y PNG para versiones anteriores.
+- Verificado en Samsung SM-A217M (Android 16): listado, búsqueda de personajes, ficha, casa con miembros, lista de hechizos con filtro, detalle de hechizo, arranque en modo avión, aviso al perder red y refresco automático al recuperarla, y icono en el lanzador.
 - TypeScript sin errores; Jest 11/11.
 
 ## Trampas conocidas
@@ -77,9 +78,11 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 - Las descripciones de hechizos llegan en inglés desde hp-api y se traducen con `SPELL_TRANSLATIONS`; si la API añade un hechizo nuevo, cae al texto original hasta que se traduzca.
 - La caché guarda `characters` y `spells` ya normalizados; las casas siguen siendo catálogo local. No hay TTL: se muestra la caché y se intenta refrescar siempre.
 - La firma usa el keystore de debug; no sirve para publicar en Google Play.
+- NetInfo necesita el permiso `ACCESS_NETWORK_STATE` en `AndroidManifest.xml`; sin él el listener no recibe cambios.
+- El estado «sin red» que muestra NetInfo fija el aviso con el mismo texto que usa `loadData` al fallar; al reconectar, `loadData` limpia `error` y guarda la caché.
 
 ## Próxima iteración
 
-1. Refresco automático al recuperar conexión (NetInfo) y limpieza de caché por versión.
-2. Icono definitivo, firma de producción y pruebas de componentes con React Test Renderer.
+1. Limpieza de caché por versión y TTL opcional.
+2. Firma de producción y pruebas de componentes con React Test Renderer.
 3. Pulir estados vacíos y accesibilidad de botones/iconos.

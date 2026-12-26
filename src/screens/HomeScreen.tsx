@@ -1,6 +1,6 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import type {RootStackParamList} from '../types';
-import React, {useCallback, useEffect} from 'react';
+import React, {useCallback, useEffect, useRef} from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import NetInfo from '@react-native-community/netinfo';
 import {useAppStore} from '../store/useAppStore';
 import {getCharacters, getHouses, getSpells} from '../services/api';
 import {CharacterCard} from '../components/CharacterCard';
@@ -31,7 +32,14 @@ export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> 
     setError,
   } = useAppStore();
 
+  const loadingRef = useRef(false);
+  const wasOfflineRef = useRef(false);
+
   const loadData = useCallback(async () => {
+    if (loadingRef.current) {
+      return;
+    }
+    loadingRef.current = true;
     setLoading(true);
     try {
       const [chars, houseList, spellList] = await Promise.all([
@@ -47,10 +55,11 @@ export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> 
     } catch {
       setError(
         useAppStore.getState().characters.length > 0
-          ? 'Sin conexi髇: mostrando datos guardados.'
-          : 'No se pudieron cargar los datos. Revisa tu conexi髇.',
+          ? 'Sin conexi贸n: mostrando datos guardados.'
+          : 'No se pudieron cargar los datos. Revisa tu conexi贸n.',
       );
     } finally {
+      loadingRef.current = false;
       setLoading(false);
     }
   }, [setCharacters, setHouses, setSpells, setLoading, setError]);
@@ -73,6 +82,26 @@ export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> 
       active = false;
     };
   }, [loadData, setCharacters, setHouses, setSpells]);
+
+  useEffect(() => {
+    // Refresca de forma autom谩tica cuando vuelve la conexi贸n tras haber estado sin red.
+    const unsubscribe = NetInfo.addEventListener(state => {
+      if (state.isConnected === true) {
+        if (wasOfflineRef.current) {
+          wasOfflineRef.current = false;
+          loadData();
+        }
+      } else if (state.isConnected === false) {
+        wasOfflineRef.current = true;
+        setError(
+          useAppStore.getState().characters.length > 0
+            ? 'Sin conexi贸n: mostrando datos guardados.'
+            : 'No se pudieron cargar los datos. Revisa tu conexi贸n.',
+        );
+      }
+    });
+    return () => unsubscribe();
+  }, [loadData, setError]);
 
   if (isLoading && characters.length === 0) {
     return (
