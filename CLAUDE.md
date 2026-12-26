@@ -49,8 +49,8 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 | `src/store/useAppStore.test.js` | Pruebas del store y del catálogo de casas |
 | `src/services/api.ts` | Cliente Axios contra hp-api y mapeadores `mapCharacter` / `mapSpell` |
 | `src/services/api.test.js` | Pruebas de normalización de hp-api |
-| `src/services/cache.ts` | Caché offline en AsyncStorage (`wikipotter:cache:v1`): personajes y hechizos con `savedAt` |
-| `src/services/cache.test.js` | Pruebas de guardado/lectura, JSON corrupto y fallos de almacenamiento |
+| `src/services/cache.ts` | Caché offline en AsyncStorage (`wikipotter:cache:v2`): personajes y hechizos con `version` y `savedAt`, TTL de 24 h y limpieza de claves de versiones anteriores |
+| `src/services/cache.test.js` | Pruebas de guardado/lectura, JSON corrupto, versión obsoleta, limpieza de claves antiguas, TTL y fallos de almacenamiento |
 | `src/data/houses.ts` | Catálogo local de las 4 casas (hp-api devuelve 404 en `/houses`) |
 | `src/data/spellTranslations.ts` | Traducciones al español de las 77 descripciones de hechizos de hp-api, indexadas por nombre en minúsculas |
 | `src/types/index.ts` | Tipos e interfaz `RootStackParamList` |
@@ -63,10 +63,10 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 - Campos traducidos al español: casa de sangre, especie, género, rol, fechas `dd/mm/aaaa` y descripción con patronus/varita/ojos/cabello.
 - Descripciones de hechizos traducidas al español (77/77).
 - `CharacterDetailScreen` muestra la foto remota del personaje (180×220) con fallback a la inicial si no existe o falla la carga.
-- Caché offline: al abrir sin red muestra la última descarga (con aviso) y se refresca automáticamente al volver la conexión (NetInfo) o con Reintentar.
+- Caché offline: al abrir sin red muestra la última descarga (con aviso) y se refresca automáticamente al volver la conexión (NetInfo) o con Reintentar. Caduca a las 24 h y las claves de versiones anteriores se eliminan solas.
 - Icono definitivo: rayo dorado sobre círculo morado (fondo `#7B1FA2`), adaptativo para Android 8+ y PNG para versiones anteriores.
 - Verificado en Samsung SM-A217M (Android 16): listado, búsqueda de personajes, ficha, casa con miembros, lista de hechizos con filtro, detalle de hechizo, arranque en modo avión, aviso al perder red y refresco automático al recuperarla, y icono en el lanzador.
-- TypeScript sin errores; Jest 11/11.
+- TypeScript sin errores; Jest 14/14.
 
 ## Trampas conocidas
 
@@ -76,13 +76,12 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 - hp-api es un servicio público gratuito (onrender): puede tardar en despertar; timeout de Axios a 30 s.
 - hp-api no trae `type` ni `light` de hechizos ni fecha de muerte; esos campos quedan vacíos/ocultos.
 - Las descripciones de hechizos llegan en inglés desde hp-api y se traducen con `SPELL_TRANSLATIONS`; si la API añade un hechizo nuevo, cae al texto original hasta que se traduzca.
-- La caché guarda `characters` y `spells` ya normalizados; las casas siguen siendo catálogo local. No hay TTL: se muestra la caché y se intenta refrescar siempre.
+- La caché guarda `characters` y `spells` ya normalizados; las casas siguen siendo catálogo local. Al cambiar el formato hay que subir `CACHE_VERSION` en `src/services/cache.ts`: la clave pasa a `wikipotter:cache:vN` y las `wikipotter:cache:*` antiguas se borran. Con más de 24 h (`CACHE_TTL_MS`) la caché se descarta: sin red tras ese plazo no hay datos guardados.
 - La firma usa el keystore de debug; no sirve para publicar en Google Play.
 - NetInfo necesita el permiso `ACCESS_NETWORK_STATE` en `AndroidManifest.xml`; sin él el listener no recibe cambios.
 - El estado «sin red» que muestra NetInfo fija el aviso con el mismo texto que usa `loadData` al fallar; al reconectar, `loadData` limpia `error` y guarda la caché.
 
 ## Próxima iteración
 
-1. Limpieza de caché por versión y TTL opcional.
-2. Firma de producción y pruebas de componentes con React Test Renderer.
-3. Pulir estados vacíos y accesibilidad de botones/iconos.
+1. Firma de producción y pruebas de componentes con React Test Renderer.
+2. Pulir estados vacíos y accesibilidad de botones/iconos.
