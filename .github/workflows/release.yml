@@ -72,20 +72,33 @@ jobs:
           gradle -PreactNativeArchitectures=arm64-v8a :app:assembleRelease :app:bundleRelease --no-daemon --console=plain
 
       - name: Verificar firma de release y paquete
+        shell: bash
         run: |
-          set -euo pipefail
           APK=android/app/build/outputs/apk/release/app-release.apk
           AAB=android/app/build/outputs/bundle/release/app-release.aab
-          BT=$(ls -d "$ANDROID_HOME/build-tools/"*/ | sort -V | tail -1)
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER=$(find "$SDK/build-tools" -maxdepth 2 -name apksigner -type f 2>/dev/null | sort -V | tail -1)
+          AAPT2=$(find "$SDK/build-tools" -maxdepth 2 -name aapt2 -type f 2>/dev/null | sort -V | tail -1)
+          echo "SDK=$SDK"
+          echo "apksigner=$APKSIGNER"
+          echo "aapt2=$AAPT2"
+          test -n "$APKSIGNER" || { echo "::error::apksigner no encontrado en $SDK/build-tools"; exit 1; }
+          test -n "$AAPT2" || { echo "::error::aapt2 no encontrado en $SDK/build-tools"; exit 1; }
+
           echo "== Firma del APK =="
-          "$BT/apksigner" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)"
-          "$BT/apksigner" verify --print-certs "$APK" | grep -q "CN=WikiPotter" || { echo "::error::El APK no está firmado con la clave de release (CN=WikiPotter)"; exit 1; }
+          CERTS=$("$APKSIGNER" verify --print-certs "$APK" 2>&1) || { echo "$CERTS"; echo "::error::apksigner verify falló"; exit 1; }
+          echo "$CERTS"
+          echo "$CERTS" | grep -q "CN=WikiPotter" || { echo "::error::El APK no está firmado con la clave de release (CN=WikiPotter)"; exit 1; }
+
           echo "== Firma del AAB =="
-          keytool -printcert -jarfile "$AAB" | grep -E "Owner|SHA256:" | head -2
-          keytool -printcert -jarfile "$AAB" | grep -q "Owner: CN=WikiPotter" || { echo "::error::El AAB no está firmado con la clave de release"; exit 1; }
+          ACERT=$(keytool -printcert -jarfile "$AAB" 2>&1) || { echo "$ACERT"; exit 1; }
+          echo "$ACERT" | grep -E "Owner|SHA256:" | head -2
+          echo "$ACERT" | grep -q "Owner: CN=WikiPotter" || { echo "::error::El AAB no está firmado con la clave de release"; exit 1; }
+
           echo "== Paquete =="
-          "$BT/aapt2" dump badging "$APK" | grep -E "^package:|application-label:"
-          "$BT/aapt2" dump badging "$APK" | grep -q "name='com.giutaca123.wikipotter'" || { echo "::error::applicationId inesperado"; exit 1; }
+          BADGING=$("$AAPT2" dump badging "$APK" 2>&1) || { echo "$BADGING"; exit 1; }
+          echo "$BADGING" | grep -E "^package:|application-label:"
+          echo "$BADGING" | grep -q "name='com.giutaca123.wikipotter'" || { echo "::error::applicationId inesperado"; exit 1; }
 
       - name: Generar checksums
         run: |
