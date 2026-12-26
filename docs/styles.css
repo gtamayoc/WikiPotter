@@ -1,0 +1,121 @@
+:root {
+  --morado: #7B1FA2;
+  --morado-oscuro: #4A148C;
+  --dorado: #FFC107;
+  --tinta: #1c1b1f;
+  --fondo: #faf7fb;
+  --tarjeta: #ffffff;
+  --borde: #e6dceb;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 100%; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--tinta);
+  background: var(--fondo);
+}
+
+.contenedor {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+header.portada {
+  background: linear-gradient(160deg, var(--morado-oscuro), var(--morado));
+  color: #fff;
+  padding: 2.5rem 0 2rem;
+  text-align: center;
+}
+
+header.portada img {
+  width: 96px;
+  height: 96px;
+  border-radius: 22%;
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.25;
+  margin: 0.75rem 0 0.5rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin: 2rem 0 0.5rem;
+  color: var(--morado-oscuro);
+}
+
+h3 {
+  font-size: 1.05rem;
+  margin: 1.25rem 0 0.25rem;
+}
+
+.lema {
+  font-size: 1.1rem;
+  margin: 0;
+  opacity: 0.95;
+}
+
+main { padding: 0.5rem 0 2rem; }
+
+ul.caracteristicas {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+ul.caracteristicas li {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+}
+
+ul.caracteristicas strong { color: var(--morado-oscuro); }
+
+.cta {
+  display: inline-block;
+  background: var(--dorado);
+  color: #3a2c00;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 0.85rem 1.5rem;
+  min-height: 48px;
+  border-radius: 999px;
+  margin: 1rem 0;
+}
+
+.cta:hover, .cta:focus-visible { background: #ffca28; }
+
+a { color: var(--morado-oscuro); }
+
+.nota {
+  font-size: 0.9rem;
+  color: #5f5a66;
+}
+
+footer {
+  border-top: 1px solid var(--borde);
+  padding: 1.5rem 0 2.5rem;
+  font-size: 0.9rem;
+  color: #5f5a66;
+  text-align: center;
+}
+
+footer a { display: inline-block; padding: 0.5rem; min-height: 48px; }
+
+.seccion-legal p, .seccion-legal li { max-width: 65ch; }
+
+@media (min-width: 640px) {
+  h1 { font-size: 2.1rem; }
+  ul.caracteristicas { grid-template-columns: 1fr 1fr; }
+}

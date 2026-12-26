@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Política de privacidad | WikiPotter</title>
+  <meta name="description" content="Política de privacidad de WikiPotter: la app no recopila datos personales, no tiene cuentas ni analítica, y solo guarda una caché local de personajes y hechizos.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://gtamayoc.github.io/WikiPotter/privacidad.html">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="WikiPotter">
+  <meta property="og:title" content="Política de privacidad | WikiPotter">
+  <meta property="og:description" content="Qué datos usa WikiPotter y cuáles no: sin cuentas, sin analítica, solo caché local.">
+  <meta property="og:url" content="https://gtamayoc.github.io/WikiPotter/privacidad.html">
+</head>
+<body>
+  <header class="portada">
+    <div class="contenedor">
+      <h1>Política de privacidad de WikiPotter</h1>
+      <p class="lema">Última actualización: 26 de diciembre de 2026</p>
+    </div>
+  </header>
+
+  <main class="contenedor seccion-legal">
+    <p>Esta política describe qué información usa la aplicación <strong>WikiPotter</strong> (paquete <code>com.wikipotter</code>) para Android, disponible próximamente en Google Play Store, y cómo se trata.</p>
+
+    <h2>Resumen</h2>
+    <p>WikiPotter <strong>no recopila, transmite ni vende datos personales</strong>. No requiere cuenta ni inicio de sesión, no incluye analítica, publicidad ni rastreadores de terceros, y no accede a contactos, ubicación, cámara, micrófono ni archivos del dispositivo.</p>
+
+    <h2>Información que se guarda en tu dispositivo</h2>
+    <p>Para funcionar sin conexión, la app guarda localmente (en el almacenamiento interno privado de la app, mediante AsyncStorage) una copia de los personajes y hechizos descargados, junto con la fecha de la última descarga. Esa copia contiene únicamente datos públicos de la wiki, no información personal tuya, caduca a las 24 horas y se elimina al desinstalar la app.</p>
+
+    <h2>Conexiones a internet</h2>
+    <p>La app se conecta a la API pública <a href="https://hp-api.onrender.com/" rel="noopener">hp-api</a> (<code>https://hp-api.onrender.com/api</code>) para descargar personajes y hechizos, y para mostrar las fotos de los personajes, que se sirven desde direcciones remotas enlazadas desde esa misma API. Como en cualquier conexión a internet, el servidor recibe tu dirección IP y datos técnicos habituales de la solicitud (tipo de dispositivo, fecha y hora); esos datos los procesa el proveedor de la API según su propia política y WikiPotter no los almacena ni los consulta.</p>
+
+    <h2>Permisos</h2>
+    <ul>
+      <li><strong>INTERNET</strong>: descargar los datos de la wiki y las fotos de los personajes.</li>
+      <li><strong>ACCESS_NETWORK_STATE</strong>: detectar si hay conexión para avisarte y actualizar los datos cuando vuelve la red.</li>
+    </ul>
+    <p>No se solicitan ni usan otros permisos.</p>
+
+    <h2>Menores de edad</h2>
+    <p>La app no recopila datos de ningún usuario, por lo que tampoco de menores de edad. Su contenido es informativo sobre la saga Harry Potter.</p>
+
+    <h2>Cambios en esta política</h2>
+    <p>Si una versión futura de la app incorporara funciones que traten datos personales (por ejemplo, cuentas o analítica), esta política se actualizará antes de publicar esa versión y se indicará la nueva fecha de actualización.</p>
+
+    <h2>Contacto</h2>
+    <p>Para cualquier duda sobre privacidad puedes escribir por la sección de incidencias del repositorio: <a href="https://github.com/gtamayoc/WikiPotter/issues" rel="noopener">github.com/gtamayoc/WikiPotter/issues</a>.</p>
+
+    <p><a href="index.html">← Volver a la página de WikiPotter</a></p>
+  </main>
+
+  <footer class="contenedor">
+    <p>© 2026 Giuseppe Tamayo · WikiPotter</p>
+  </footer>
+</body>
+</html>
