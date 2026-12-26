@@ -1,4 +1,4 @@
-# Ficha de tienda — Google Play Console (WikiPotter 1.1.1)
+# Ficha de tienda — Google Play Console (WikiPotter 1.1.2)
 
 Textos listos para copiar y pegar en Play Console → **Crecimiento → Presencia en la tienda → Ficha de la tienda principal**. Todo en español (es-ES / es-419; idioma predeterminado de la ficha: **Español (España)** o **Español (Latinoamérica)**).
 
@@ -52,13 +52,13 @@ Aviso: WikiPotter es un proyecto no oficial hecho por fans, sin ánimo de lucro.
 
 2038 caracteres.
 
-## 4. Novedades de la versión 1.1.1 (máx. 500 caracteres)
+## 4. Novedades de la versión 1.1.2 (máx. 500 caracteres)
 
 ```
-Versión 1.1.1: requisito mínimo actualizado a Android 7.0 para cumplir con Google Play. Incluye todo lo de la versión 1.1.0: modo sin conexión con caché de 24 horas, aviso al perder la red y actualización automática al recuperarla, búsqueda instantánea de personajes, filtro de hechizos, descripciones traducidas al español y mejoras de accesibilidad.
+Versión 1.1.2: compatible con Android 16, app optimizada con R8 para ocupar menos espacio y botón Atrás corregido. Incluye lo de la 1.1.1: Android 7.0 como mínimo, modo sin conexión con caché de 24 horas, aviso al perder la red y actualización automática al recuperarla, búsqueda instantánea, filtro de hechizos, descripciones en español y accesibilidad.
 ```
 
-351 caracteres.
+354 caracteres.
 
 ## 5. Recursos gráficos (en `play-store/`)
 
@@ -108,7 +108,8 @@ Respuestas coherentes con `docs/privacidad.html` y el `AndroidManifest.xml`:
 ## 10. Lista de verificación antes de publicar
 
 - [ ] Confirmar correo de contacto
-- [ ] Subir el AAB 1.1.1 (versionCode 3) en Producción
+- [ ] Subir el AAB 1.1.2 (versionCode 4) en Producción
+- [ ] Subir `WikiPotter-v1.1.2-2026-12-26-mapping.txt` como archivo de desofuscación en «App bundle explorer → Archivos de desofuscación» (si Play no lo detecta solo desde el AAB)
 - [ ] Pegar los 4 textos de las secciones 1–4
 - [ ] Subir icono 512, gráfico destacado y las 6 capturas
 - [ ] Pegar URL de política de privacidad y sitio web
