@@ -1,14 +1,14 @@
 # WikiPotter — mapa del repositorio
 
 App Android tipo wiki de Harry Potter. React Native 0.73.6 (CLI, sin Expo) + TypeScript estricto.
-Datos en vivo desde la API pública hp-api (`https://hp-api.onrender.com/api`).
+Datos en vivo desde la API pública hp-api (`https://hp-api.onrender.com/api`), con caché offline en AsyncStorage.
 
 ## Comandos
 
 ```bash
 npm install --legacy-peer-deps          # instalar dependencias
 node_modules/.bin/tsc --noEmit          # verificación de tipos
-npm test -- --runInBand                 # Jest (store, normalización de la API)
+npm test -- --runInBand                 # Jest (store, normalización, caché)
 npm start                               # Metro (solo desarrollo con servidor)
 
 # APK de prueba offline (incluye bundle JS embebido, firma debug, arm64-v8a)
@@ -21,6 +21,15 @@ adb install -r android/app/build/outputs/apk/release/app-release.apk
 
 Salida: `android/app/build/outputs/apk/release/app-release.apk` (~23 MB).
 
+## Flujo de commits
+
+Cada proceso verificado se cierra con un commit Conventional Commits y push a `origin/master`:
+
+1. Usa el skill `git-commit` (`.claude/skills/git-commit`, instalado desde `github/awesome-copilot@git-commit`; ver `skills-lock.json`).
+2. Un commit por cambio lógico (`feat`, `fix`, `docs`, `test`, `chore`…), resumen en imperativo de ≤ 72 caracteres y cuerpo con qué cambió, por qué y cómo se verificó.
+3. Ejecuta antes `node_modules/.bin/tsc --noEmit` y `npm test -- --runInBand`; si se tocó código nativo o de UI, recompila e instala en el dispositivo.
+4. Termina con `git push origin master`.
+
 ## Estructura
 
 | Ruta | Responsabilidad |
@@ -28,7 +37,7 @@ Salida: `android/app/build/outputs/apk/release/app-release.apk` (~23 MB).
 | `index.js` | Entrada; importa `react-native-gesture-handler` y registra la app |
 | `App.tsx` | Envuelve `AppNavigator` en `SafeAreaProvider` (insets bajo edge-to-edge) |
 | `src/navigation/AppNavigator.tsx` | Stack: `Home` y `CharacterDetail` sin cabecera; `Search`, `HouseDetail`, `Spells`, `SpellDetail` con cabecera y botón atrás |
-| `src/screens/HomeScreen.tsx` | Muestra la cach� al instante, refresca desde la API en segundo plano, guarda el resultado y ofrece Reintentar; accesos a Buscar y Hechizos |
+| `src/screens/HomeScreen.tsx` | Muestra la caché al instante, refresca desde la API en segundo plano, guarda el resultado y ofrece Reintentar; accesos a Buscar y Hechizos |
 | `src/screens/SearchScreen.tsx` | Búsqueda de personajes por nombre sobre el store |
 | `src/screens/CharacterDetailScreen.tsx` | Ficha del personaje desde el store; botón Cerrar vuelve atrás |
 | `src/screens/HouseDetailScreen.tsx` | Banner de la casa, fundador, animal, elemento, sala común, colores y miembros reales |
@@ -39,19 +48,22 @@ Salida: `android/app/build/outputs/apk/release/app-release.apk` (~23 MB).
 | `src/store/useAppStore.ts` | Zustand: personajes, casas, hechizos, búsqueda |
 | `src/store/useAppStore.test.js` | Pruebas del store y del catálogo de casas |
 | `src/services/api.ts` | Cliente Axios contra hp-api y mapeadores `mapCharacter` / `mapSpell` |
-| `src/data/spellTranslations.ts` | Traducciones al espa�ol de las 77 descripciones de hechizos de hp-api, indexadas por nombre en min�sculas |
 | `src/services/api.test.js` | Pruebas de normalización de hp-api |
+| `src/services/cache.ts` | Caché offline en AsyncStorage (`wikipotter:cache:v1`): personajes y hechizos con `savedAt` |
+| `src/services/cache.test.js` | Pruebas de guardado/lectura, JSON corrupto y fallos de almacenamiento |
 | `src/data/houses.ts` | Catálogo local de las 4 casas (hp-api devuelve 404 en `/houses`) |
+| `src/data/spellTranslations.ts` | Traducciones al español de las 77 descripciones de hechizos de hp-api, indexadas por nombre en minúsculas |
 | `src/types/index.ts` | Tipos e interfaz `RootStackParamList` |
 | `android/` | Proyecto Gradle; `app/build.gradle` genera el bundle JS en `assembleRelease` |
+| `.claude/skills/git-commit` | Skill de commits Conventional Commits (copia portable de `.agents/skills/git-commit`) |
 
 ## Estado actual (26-12-2026)
 
 - Datos reales de hp-api: `/characters` (437) y `/spells` (77). Las casas son catálogo local.
 - Campos traducidos al español: casa de sangre, especie, género, rol, fechas `dd/mm/aaaa` y descripción con patronus/varita/ojos/cabello.
-- Verificado en Samsung SM-A217M (Android 16): listado, búsqueda de personajes, ficha, casa con miembros, lista de hechizos con filtro y detalle de hechizo.
-- Descripciones de hechizos traducidas al espa�ol (77/77 del cat�logo actual de hp-api).
-- Cach� offline: al abrir sin red muestra la �ltima descarga (con aviso) y se refresca al recuperar conexi�n con Reintentar o al reiniciar.
+- Descripciones de hechizos traducidas al español (77/77).
+- Caché offline: al abrir sin red muestra la última descarga (con aviso) y se refresca al recuperar conexión con Reintentar o al reiniciar.
+- Verificado en Samsung SM-A217M (Android 16): listado, búsqueda de personajes, ficha, casa con miembros, lista de hechizos con filtro, detalle de hechizo y arranque en modo avión.
 - TypeScript sin errores; Jest 11/11.
 
 ## Trampas conocidas
@@ -60,13 +72,13 @@ Salida: `android/app/build/outputs/apk/release/app-release.apk` (~23 MB).
 - `android/build.gradle` sustituye `com.facebook.react:react-native` por `react-android:0.73.6` y fuerza `jvmTarget = 1.8`.
 - targetSdk 35 fuerza edge-to-edge: usar `SafeAreaView` de `react-native-safe-area-context` en pantallas sin cabecera.
 - hp-api es un servicio público gratuito (onrender): puede tardar en despertar; timeout de Axios a 30 s.
-- hp-api no trae `type` ni `light` de hechizos ni fecha de muerte; esos campos quedan vacíos/ocultos. Las descripciones de hechizos vienen en inglés.
-- La cach� guarda `characters` y `spells` ya normalizados; las casas siguen siendo cat�logo local. No hay TTL: se muestra la cach� y se intenta refrescar siempre.
+- hp-api no trae `type` ni `light` de hechizos ni fecha de muerte; esos campos quedan vacíos/ocultos.
+- Las descripciones de hechizos llegan en inglés desde hp-api y se traducen con `SPELL_TRANSLATIONS`; si la API añade un hechizo nuevo, cae al texto original hasta que se traduzca.
+- La caché guarda `characters` y `spells` ya normalizados; las casas siguen siendo catálogo local. No hay TTL: se muestra la caché y se intenta refrescar siempre.
 - La firma usa el keystore de debug; no sirve para publicar en Google Play.
 
 ## Próxima iteración
 
-1. Caché/offline de la respuesta de hp-api (AsyncStorage) y refresco en segundo plano.
-2. Imagen en `CharacterDetailScreen` (la tarjeta ya usa `Image` con fallback a inicial) y pulir estados vacíos.
-3. Traducir las descripciones de hechizos o mostrarlas como texto original aparte.
-4. Icono definitivo, firma de producción y pruebas de componentes con React Test Renderer.
+1. Refresco automático al recuperar conexión (NetInfo) y limpieza de caché por versión.
+2. Icono definitivo, firma de producción y pruebas de componentes con React Test Renderer.
+3. Pulir estados vacíos y accesibilidad de botones/iconos.
