@@ -25,7 +25,7 @@ export const AppNavigator: React.FC = () => {
           component={CharacterDetailScreen}
           options={{headerShown: false}}
         />
-        <Stack.Screen name="Search" component={SearchScreen} />
+        <Stack.Screen name="Search" options={{headerShown: true, title: 'Buscar'}} component={SearchScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

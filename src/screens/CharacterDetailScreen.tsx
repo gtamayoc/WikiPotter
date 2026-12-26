@@ -1,3 +1,4 @@
+import type {StackScreenProps} from '@react-navigation/stack';
 import React from 'react';
 import {RouteProp, useRoute} from '@react-navigation/native';
 import {
@@ -16,7 +17,7 @@ import {getCharacterById} from '../services/api';
 
 type Route = RouteProp<RootStackParamList, 'CharacterDetail'>;
 
-export const CharacterDetailScreen: React.FC = () => {
+export const CharacterDetailScreen: React.FC<StackScreenProps<RootStackParamList, 'CharacterDetail'>> = ({navigation}) => {
   const route = useRoute<Route>();
   const {id} = route.params;
   const character = useAppStore((state) => state.getCharacterById(id));
@@ -91,7 +92,7 @@ export const CharacterDetailScreen: React.FC = () => {
           <Text style={styles.descriptionLabel}>Descripción</Text>
           <Text style={styles.description}>{character.description}</Text>
         </View>
-        <TouchableOpacity style={styles.closeButton} onPress={() => {}}>
+        <TouchableOpacity style={styles.closeButton} onPress={() => navigation.goBack()}>
           <Text style={styles.closeButtonText}>Cerrar</Text>
         </TouchableOpacity>
       </ScrollView>

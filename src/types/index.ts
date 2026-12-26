@@ -34,7 +34,7 @@ export interface Spell {
   description: string;
 }
 
-export interface RootStackParamList {
+export type RootStackParamList = {
   Home: undefined;
   CharacterDetail: { id: string };
   HouseDetail: { id: string };

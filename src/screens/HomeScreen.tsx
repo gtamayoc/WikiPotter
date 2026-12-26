@@ -1,3 +1,5 @@
+import type {StackScreenProps} from '@react-navigation/stack';
+import type {RootStackParamList} from '../types';
 import React, {useEffect} from 'react';
 import {
   ActivityIndicator,
@@ -14,9 +16,11 @@ import {
 import {useAppStore} from '../store/useAppStore';
 import {getCharacters, getHouses} from '../services/api';
 import {CharacterCard} from '../components/CharacterCard';
+import {MOCK_CHARACTERS, MOCK_HOUSES} from '../data/mockData';
 import type {House} from '../types';
 
-export const HomeScreen: React.FC = () => {
+export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> = ({navigation}) => {
+  const [houseName, selectHouse] = React.useState('');
   const {characters, houses, isLoading, error, setCharacters, setHouses, setLoading, setError} =
     useAppStore();
 
@@ -25,7 +29,7 @@ export const HomeScreen: React.FC = () => {
     const loadData = async () => {
       setLoading(true);
       try {
-        const [chars, houseList] = await Promise.all([getCharacters(), getHouses()]);
+        const [chars, houseList] = __DEV__ ? await Promise.all([getCharacters(), getHouses()]) : [MOCK_CHARACTERS, MOCK_HOUSES];
         if (mounted) {
           setCharacters(chars);
           setHouses(houseList);
@@ -80,9 +84,7 @@ export const HomeScreen: React.FC = () => {
           <TouchableOpacity
             key={house.id}
             style={styles.houseCard}
-            onPress={() => {
-              // Navegación se maneja desde el navigator padre
-            }}
+            onPress={() => selectHouse(houseName === house.name ? '' : house.name)}
           >
             <View style={styles.houseColor} />
             <View style={styles.houseInfo}>
@@ -94,12 +96,14 @@ export const HomeScreen: React.FC = () => {
       </ScrollView>
 
       <View style={styles.sectionTitle}>
-        <Text style={styles.sectionText}>Personajes</Text>
+        <Text style={styles.sectionText}>{houseName || 'Personajes'}</Text>
+        <Text onPress={() => navigation.navigate('Search')}>Buscar</Text>
       </View>
       <FlatList
-        data={characters}
+        data={houseName ? characters.filter(c => c.house === houseName) : characters}
+        ListEmptyComponent={<Text>Sin personajes para esta casa.</Text>}
         renderItem={({item}) => (
-          <CharacterCard character={item} onPress={id => console.log('Ver:', id)} />
+          <CharacterCard character={item} onPress={id => navigation.navigate('CharacterDetail', {id})} />
         )}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.listContent}

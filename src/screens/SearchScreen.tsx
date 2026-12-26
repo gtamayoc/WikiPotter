@@ -1,3 +1,5 @@
+import type {StackScreenProps} from '@react-navigation/stack';
+import type {RootStackParamList} from '../types';
 import React, {useState} from 'react';
 import {
   ActivityIndicator,
@@ -13,7 +15,7 @@ import {
 import {useAppStore} from '../store/useAppStore';
 import {CharacterCard} from '../components/CharacterCard';
 
-export const SearchScreen: React.FC = () => {
+export const SearchScreen: React.FC<StackScreenProps<RootStackParamList, 'Search'>> = ({navigation}) => {
   const {characters, searchQuery, setSearchQuery} = useAppStore();
   const [query, setQuery] = useState('');
 
@@ -42,7 +44,7 @@ export const SearchScreen: React.FC = () => {
       <FlatList
         data={filtered}
         renderItem={({item}) => (
-          <CharacterCard character={item} onPress={id => console.log('Ver:', id)} />
+          <CharacterCard character={item} onPress={id => navigation.navigate('CharacterDetail', {id})} />
         )}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.listContent}
