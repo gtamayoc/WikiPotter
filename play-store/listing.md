@@ -110,6 +110,7 @@ Respuestas coherentes con `docs/privacidad.html` y el `AndroidManifest.xml`:
 - [ ] Confirmar correo de contacto
 - [ ] Subir el AAB 1.1.2 (versionCode 4) en Producción
 - [ ] Subir `WikiPotter-v1.1.2-2026-12-26-mapping.txt` como archivo de desofuscación en «App bundle explorer → Archivos de desofuscación» (si Play no lo detecta solo desde el AAB)
+- [ ] Verificar la tarjeta «Optimización de código DEX» (prioridad Baja) tras subir la 1.1.2: debe pasar de ofuscación 1 %, optimización `-`, reducción `-` y DEX de 12 MB a ≈65–66 % en optimización, ofuscación y reducción, configuración de R8 detectada y DEX sin comprimir de ~2,9 MB. La sugerencia «Actualiza a la versión 9.0 del AGP» no se aplica con RN 0.73.6 (AGP 9 exige Gradle 9 y rompe el plugin de RN); con AGP 8.11.1, R8 full mode y `proguard-android-optimize.txt` la optimización ya está activa
 - [ ] Pegar los 4 textos de las secciones 1–4
 - [ ] Subir icono 512, gráfico destacado y las 6 capturas
 - [ ] Pegar URL de política de privacidad y sitio web
