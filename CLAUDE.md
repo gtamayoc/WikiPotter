@@ -38,12 +38,14 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 | `App.tsx` | Envuelve `AppNavigator` en `SafeAreaProvider` (insets bajo edge-to-edge) |
 | `src/navigation/AppNavigator.tsx` | Stack: `Home` y `CharacterDetail` sin cabecera; `Search`, `HouseDetail`, `Spells`, `SpellDetail` con cabecera y botón atrás |
 | `src/screens/HomeScreen.tsx` | Muestra la caché al instante, refresca desde la API en segundo plano, guarda el resultado y ofrece Reintentar; escucha NetInfo para refrescar solo al recuperar conexión; accesos a Buscar y Hechizos |
+| `src/screens/HomeScreen.test.js` | Pruebas con API, caché y NetInfo simulados: carga inicial, navegación, fallback a caché, error/Reintentar, aviso al perder red, refresco automático al recuperarla y baja del listener |
 | `src/screens/SearchScreen.tsx` | Búsqueda de personajes por nombre sobre el store, con botón de borrar solo si hay texto y mensajes vacíos distintos (sin cargar, sin coincidencias) |
 | `src/screens/SearchScreen.test.js` | Pruebas de búsqueda: etiquetas accesibles, botón borrar, mensajes vacíos y filtrado |
 | `src/screens/CharacterDetailScreen.tsx` | Ficha del personaje con foto remota (fallback a inicial), datos y botón Cerrar |
 | `src/screens/CharacterDetailScreen.test.js` | Pruebas de pantalla: foto, fallback, sin foto, personaje inexistente y Cerrar |
 | `src/screens/HouseDetailScreen.tsx` | Banner de la casa, fundador, animal, elemento, sala común, colores y miembros reales |
 | `src/screens/SpellsScreen.tsx` | Lista de hechizos con filtro por nombre |
+| `src/screens/SpellsScreen.test.js` | Pruebas de lista, etiqueta accesible, navegación, filtro y estados vacíos |
 | `src/screens/SpellDetailScreen.tsx` | Detalle de hechizo (conjuro, efecto, descripción) |
 | `src/screens/index.ts` | Barril que reexporta las pantallas |
 | `src/components/CharacterCard.tsx` | Tarjeta de personaje con imagen remota y fallback a inicial |
@@ -74,7 +76,7 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 - Pruebas de componentes con `react-test-renderer` 18.2.0 y preset `react-native` de Jest (config en `package.json`).
 - Accesibilidad: botones con `accessibilityRole="button"` y etiqueta descriptiva (Buscar, Hechizos, casas, tarjetas, Reintentar, Borrar búsqueda, Cerrar), imágenes con «Foto de …», campos con `accessibilityLabel`, títulos con `accessibilityRole="header"`, inicial decorativa oculta al lector de pantalla y `hitSlop` en botones pequeños.
 - Estados vacíos: búsqueda distingue «No hay personajes cargados…» de «No se encontraron personajes para «X»»; hechizos indica el texto buscado; casa/hechizo no encontrados centrados con barra de estado.
-- TypeScript sin errores; Jest 29/29 (6 suites).
+- TypeScript sin errores; Jest 40/40 (8 suites).
 
 ## Trampas conocidas
 
@@ -93,6 +95,6 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 
 ## Próxima iteración
 
-1. Pruebas de componentes de `HomeScreen` (NetInfo/API simulados) y `SpellsScreen`.
-2. Subir `versionCode`/`versionName` y preparar el AAB para Google Play.
-3. Revisar contraste de colores y tamaños táctiles mínimos (48 dp) en cabeceras y tarjetas.
+1. Subir `versionCode`/`versionName` y preparar el AAB para Google Play.
+2. Revisar contraste de colores y tamaños táctiles mínimos (48 dp) en cabeceras y tarjetas.
+3. Pruebas de `HouseDetailScreen` y `SpellDetailScreen`.
