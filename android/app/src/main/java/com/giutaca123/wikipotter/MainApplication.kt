@@ -1,4 +1,4 @@
-package com.wikipotter
+package com.giutaca123.wikipotter
 
 import android.app.Application
 import com.facebook.react.PackageList

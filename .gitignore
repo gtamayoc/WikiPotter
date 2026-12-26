@@ -38,3 +38,7 @@ android/gradle-distribution-bak*/
 android/keystore.properties
 android/*.keystore
 android/*.jks
+
+# Artefactos de build
+*.apk
+*.aab

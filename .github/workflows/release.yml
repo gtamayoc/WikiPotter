@@ -1,0 +1,99 @@
+name: Release APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag de la release (ej. v1.1.0). Se crea si no existe.'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar dependencias
+        run: npm ci --legacy-peer-deps
+
+      - name: Restaurar keystore de firma (secretos, nunca en git)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Faltan secretos de firma (ANDROID_KEYSTORE_BASE64, ANDROID_STORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD). Abortando para no publicar un APK firmado con debug."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/wikipotter-release.keystore
+          cat > android/keystore.properties <<EOF
+          storeFile=wikipotter-release.keystore
+          storePassword=$STORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+          test -s android/wikipotter-release.keystore || { echo "::error::El keystore descifrado está vacío"; exit 1; }
+
+      - name: Compilar APK y AAB de release
+        run: |
+          cd android
+          ./gradlew -PreactNativeArchitectures=arm64-v8a :app:assembleRelease :app:bundleRelease --no-daemon --console=plain
+
+      - name: Verificar firma de release y paquete
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          BT=$(ls -d "$ANDROID_HOME/build-tools/"*/ | sort -V | tail -1)
+          echo "== Firma del APK =="
+          "$BT/apksigner" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          "$BT/apksigner" verify --print-certs "$APK" | grep -q "CN=WikiPotter" || { echo "::error::El APK no está firmado con la clave de release (CN=WikiPotter)"; exit 1; }
+          echo "== Firma del AAB =="
+          keytool -printcert -jarfile "$AAB" | grep -E "Owner|SHA256:" | head -2
+          keytool -printcert -jarfile "$AAB" | grep -q "Owner: CN=WikiPotter" || { echo "::error::El AAB no está firmado con la clave de release"; exit 1; }
+          echo "== Paquete =="
+          "$BT/aapt2" dump badging "$APK" | grep -E "^package:|application-label:"
+          "$BT/aapt2" dump badging "$APK" | grep -q "name='com.giutaca123.wikipotter'" || { echo "::error::applicationId inesperado"; exit 1; }
+
+      - name: Generar checksums
+        run: |
+          cd android/app/build/outputs
+          sha256sum apk/release/app-release.apk bundle/release/app-release.aab | sed 's#  .*/#  #' > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publicar en GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
+          name: WikiPotter ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/SHA256SUMS.txt

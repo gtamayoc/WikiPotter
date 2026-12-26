@@ -34,9 +34,9 @@ android {
     buildFeatures { buildConfig true }
     compileSdkVersion rootProject.ext.compileSdkVersion
 
-    namespace "com.wikipotter"
+    namespace "com.giutaca123.wikipotter"
     defaultConfig {
-        applicationId "com.wikipotter"
+        applicationId "com.giutaca123.wikipotter"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 2

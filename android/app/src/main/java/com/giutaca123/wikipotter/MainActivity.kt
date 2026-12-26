@@ -1,4 +1,4 @@
-package com.wikipotter
+package com.giutaca123.wikipotter
 
 import com.facebook.react.ReactActivity
 

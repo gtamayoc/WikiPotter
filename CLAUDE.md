@@ -64,6 +64,7 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 | `src/types/index.ts` | Tipos e interfaz `RootStackParamList` |
 | `android/` | Proyecto Gradle; `app/build.gradle` genera el bundle JS en `assembleRelease` y firma release con `keystore.properties` si existe (si no, debug); icono adaptativo en `res/mipmap-anydpi-v26` + `res/drawable/ic_launcher_foreground.xml` y PNG heredados en `res/mipmap-*` |
 | `android/keystore.properties.example` | Plantilla de credenciales de firma; copiar a `android/keystore.properties` (ignorado por Git) |
+| `.github/workflows/release.yml` | CI de release: al empujar un tag `v*` (o manual) instala dependencias, restaura el keystore desde secretos, compila APK + AAB, verifica firma `CN=WikiPotter` y paquete `com.giutaca123.wikipotter`, y publica ambos en GitHub Releases con `SHA256SUMS.txt` |
 | `.claude/skills/git-commit` | Skill de commits Conventional Commits (copia portable de `.agents/skills/git-commit`) |
 | `docs/` | Landing pública y política de privacidad para GitHub Pages: `index.html`, `privacidad.html`, `styles.css`, `icon.png`, `og-image.png` (1200×630), `robots.txt`, `sitemap.xml`, `.nojekyll` y `google7071a7847b4eeccc.html` (verificación de Search Console) |
 | `README.md` | Presentación del proyecto con palabras clave, características, comandos y enlaces a la landing y la política de privacidad |
@@ -88,6 +89,8 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 - Landing optimizada con la skill `seo` (addyosmani/web-quality-skills): `title`, `meta description`, Open Graph + Twitter `summary_large_image`, JSON-LD `MobileApplication` + `WebSite`, canónica y `lang="es"`. Las URLs canónicas, OG y sitemap apuntan a `https://gtamayoc.github.io/WikiPotter/`.
 - Búsqueda en Google: propiedad de prefijo de URL verificada en Search Console (meta `google-site-verification` en `docs/index.html` y archivo `docs/google7071a7847b4eeccc.html`); `sitemap.xml` enviado y en estado «Correcto».
 - `docs/privacidad.html` es la URL de política de privacidad para Play Console: https://gtamayoc.github.io/WikiPotter/privacidad.html
+- Paquete de la app: `com.giutaca123.wikipotter` (namespace, applicationId, `AndroidManifest`, `MainActivity.kt`/`MainApplication.kt` en `android/app/src/main/java/com/giutaca123/wikipotter/` y `docs/privacidad.html`). APK y AAB 1.1.0 recompilados, firmados con `CN=WikiPotter` (SHA-256 `7d2101fe…122c87`) y verificados con `apksigner` y `keytool`.
+- GitHub Actions: `.github/workflows/release.yml` publica APK, AAB y `SHA256SUMS.txt` en GitHub Releases con tags `v*` o ejecución manual. Los secretos (`ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) viven solo en GitHub Secrets; el workflow aborta si falta alguno o si la firma no es `CN=WikiPotter`.
 
 ## Trampas conocidas
 
@@ -99,6 +102,8 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 - Las descripciones de hechizos llegan en inglés desde hp-api y se traducen con `SPELL_TRANSLATIONS`; si la API añade un hechizo nuevo, cae al texto original hasta que se traduzca.
 - La caché guarda `characters` y `spells` ya normalizados; las casas siguen siendo catálogo local. Al cambiar el formato hay que subir `CACHE_VERSION` en `src/services/cache.ts`: la clave pasa a `wikipotter:cache:vN` y las `wikipotter:cache:*` antiguas se borran. Con más de 24 h (`CACHE_TTL_MS`) la caché se descarta: sin red tras ese plazo no hay datos guardados.
 - El keystore de release se generó localmente y su contraseña solo está en `android/keystore.properties` (ignorado junto con `android/*.keystore`). Hay que respaldar ambos: si se pierden no se podrán publicar actualizaciones en Google Play. En otra máquina, copiar ambos o crear uno nuevo con `keytool`.
+- `android/app/build.gradle` cae a firma **debug** si no existe `android/keystore.properties`; por eso el workflow de release aborta si faltan los secretos y verifica `CN=WikiPotter` con `apksigner`/`keytool` antes de publicar. Los `.apk`, `.aab`, `*.keystore`, `*.jks` y `keystore.properties` están en `.gitignore`: nunca se versionan.
+- El paquete `com.giutaca123.wikipotter` quedó fijado antes de crear la app en Play Console; cambiarlo después obliga a crear una app nueva y, si se cambia solo en parte (namespace vs applicationId), el `MainActivity` no arranca.
 - La firma de release cambia respecto a la de debug: `adb install -r` falla con `INSTALL_FAILED_UPDATE_INCOMPATIBLE`; hay que desinstalar antes.
 - Con el preset `react-native`, las pruebas de componentes necesitan `act()` y desmontar el árbol (`afterEach`) si se modifica el store de Zustand entre pruebas para evitar avisos de `act`.
 - NetInfo necesita el permiso `ACCESS_NETWORK_STATE` en `AndroidManifest.xml`; sin él el listener no recibe cambios.
