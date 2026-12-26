@@ -36,6 +36,11 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Configurar Gradle 8.13
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.13
+
       - name: Instalar dependencias
         run: npm ci --legacy-peer-deps
 
@@ -62,8 +67,8 @@ jobs:
       - name: Compilar APK y AAB de release
         run: |
           cd android
-          chmod +x gradlew
-          ./gradlew -PreactNativeArchitectures=arm64-v8a :app:assembleRelease :app:bundleRelease --no-daemon --console=plain
+          # android/gradlew local depende de gradle-distribution/ (ignorada en git); en CI se usa Gradle 8.13 instalado por setup-gradle
+          gradle -PreactNativeArchitectures=arm64-v8a :app:assembleRelease :app:bundleRelease --no-daemon --console=plain
 
       - name: Verificar firma de release y paquete
         run: |
