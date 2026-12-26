@@ -1,18 +1,33 @@
 import {useAppStore} from './useAppStore';
-import {MOCK_CHARACTERS, MOCK_HOUSES} from '../data/mockData';
+import {HOUSES} from '../data/houses';
+
+const sample = (id, name, house) => ({
+  id,
+  name,
+  role: 'Estudiante de Hogwarts',
+  house,
+  bloodStatus: null,
+  species: 'Humano',
+  gender: 'Masculino',
+  birthDate: null,
+  deathDate: null,
+  actor: null,
+  image: null,
+  description: '',
+});
 
 test('cada ficha se recupera por su identificador', () => {
   const store = useAppStore.getState();
-  store.setCharacters(MOCK_CHARACTERS);
-  for (const character of MOCK_CHARACTERS) {
-    expect(store.getCharacterById(character.id)).toBe(character);
-  }
+  store.setCharacters([sample('a', 'Harry Potter', 'Gryffindor')]);
+  expect(store.getCharacterById('a')?.name).toBe('Harry Potter');
   expect(store.getCharacterById('inexistente')).toBeUndefined();
 });
 
-test('el filtro de casas cubre a todos los personajes locales', () => {
-  const houses = MOCK_HOUSES.map(house => house.name);
-  for (const character of MOCK_CHARACTERS) {
-    expect(houses).toContain(character.house);
-  }
+test('las casas locales tienen los cuatro nombres esperados', () => {
+  expect(HOUSES.map(h => h.name)).toEqual([
+    'Gryffindor',
+    'Slytherin',
+    'Ravenclaw',
+    'Hufflepuff',
+  ]);
 });

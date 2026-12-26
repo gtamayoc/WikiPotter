@@ -5,6 +5,9 @@ import {
   HomeScreen,
   CharacterDetailScreen,
   SearchScreen,
+  HouseDetailScreen,
+  SpellsScreen,
+  SpellDetailScreen,
 } from '../screens';
 import type {RootStackParamList} from '../types';
 
@@ -26,6 +29,9 @@ export const AppNavigator: React.FC = () => {
           options={{headerShown: false}}
         />
         <Stack.Screen name="Search" options={{headerShown: true, title: 'Buscar'}} component={SearchScreen} />
+        <Stack.Screen name="HouseDetail" component={HouseDetailScreen} options={{headerShown: true, title: 'Casa'}} />
+        <Stack.Screen name="Spells" component={SpellsScreen} options={{headerShown: true, title: 'Hechizos'}} />
+        <Stack.Screen name="SpellDetail" component={SpellDetailScreen} options={{headerShown: true, title: 'Hechizo'}} />
       </Stack.Navigator>
     </NavigationContainer>
   );

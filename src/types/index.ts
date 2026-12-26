@@ -39,5 +39,6 @@ export type RootStackParamList = {
   CharacterDetail: { id: string };
   HouseDetail: { id: string };
   SpellDetail: { id: string };
+  Spells: undefined;
   Search: undefined;
 }

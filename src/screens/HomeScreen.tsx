@@ -1,65 +1,80 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import type {RootStackParamList} from '../types';
-import React, {useEffect} from 'react';
+import React, {useCallback, useEffect} from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  SafeAreaView,
   ScrollView,
-  SectionList,
   StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import {useAppStore} from '../store/useAppStore';
-import {getCharacters, getHouses} from '../services/api';
+import {getCharacters, getHouses, getSpells} from '../services/api';
 import {CharacterCard} from '../components/CharacterCard';
-import {MOCK_CHARACTERS, MOCK_HOUSES} from '../data/mockData';
-import type {House} from '../types';
 
 export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> = ({navigation}) => {
-  const [houseName, selectHouse] = React.useState('');
-  const {characters, houses, isLoading, error, setCharacters, setHouses, setLoading, setError} =
-    useAppStore();
+  const {
+    characters,
+    houses,
+    spells,
+    isLoading,
+    error,
+    setCharacters,
+    setHouses,
+    setSpells,
+    setLoading,
+    setError,
+  } = useAppStore();
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [chars, houseList, spellList] = await Promise.all([
+        getCharacters(),
+        getHouses(),
+        getSpells(),
+      ]);
+      setCharacters(chars);
+      setHouses(houseList);
+      setSpells(spellList);
+    } catch {
+      setError('No se pudieron cargar los datos. Revisa tu conexión.');
+    } finally {
+      setLoading(false);
+    }
+  }, [setCharacters, setHouses, setSpells, setLoading, setError]);
 
   useEffect(() => {
-    let mounted = true;
-    const loadData = async () => {
-      setLoading(true);
-      try {
-        const [chars, houseList] = __DEV__ ? await Promise.all([getCharacters(), getHouses()]) : [MOCK_CHARACTERS, MOCK_HOUSES];
-        if (mounted) {
-          setCharacters(chars);
-          setHouses(houseList);
-        }
-      } catch (err) {
-        if (mounted) setError('No se pudieron cargar los datos');
-      } finally {
-        if (mounted) setLoading(false);
-      }
-    };
-    loadData();
-    return () => {
-      mounted = false;
-    };
-  }, [setCharacters, setHouses, setLoading, setError]);
+    if (characters.length === 0) loadData();
+  }, [characters.length, loadData]);
 
-  if (isLoading) {
+  if (isLoading && characters.length === 0) {
     return (
       <SafeAreaView style={styles.container}>
         <StatusBar barStyle="dark-content" />
-        <ActivityIndicator size="large" color="#7B1FA2" />
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color="#7B1FA2" />
+          <Text style={styles.loadingText}>Cargando datos de la API…</Text>
+        </View>
       </SafeAreaView>
     );
   }
 
-  if (error) {
+  if (error && characters.length === 0) {
     return (
       <SafeAreaView style={styles.container}>
         <StatusBar barStyle="dark-content" />
-        <Text style={styles.errorText}>{error}</Text>
+        <View style={styles.center}>
+          <Text style={styles.errorText}>{error}</Text>
+          <TouchableOpacity style={styles.primaryButton} onPress={loadData}>
+            <Text style={styles.primaryButtonText}>Reintentar</Text>
+          </TouchableOpacity>
+        </View>
       </SafeAreaView>
     );
   }
@@ -69,7 +84,21 @@ export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> 
       <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
         <Text style={styles.title}>Wiki Potter</Text>
-        <Text style={styles.subtitle}>Personajes y casas de Hogwarts</Text>
+        <Text style={styles.subtitle}>Personajes, casas y hechizos de Hogwarts</Text>
+        <View style={styles.actions}>
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={() => navigation.navigate('Search')}
+          >
+            <Text style={styles.actionText}>Buscar</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={() => navigation.navigate('Spells')}
+          >
+            <Text style={styles.actionText}>Hechizos ({spells.length})</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View style={styles.sectionTitle}>
@@ -84,9 +113,9 @@ export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> 
           <TouchableOpacity
             key={house.id}
             style={styles.houseCard}
-            onPress={() => selectHouse(houseName === house.name ? '' : house.name)}
+            onPress={() => navigation.navigate('HouseDetail', {id: house.id})}
           >
-            <View style={styles.houseColor} />
+            <View style={[styles.houseColor, {backgroundColor: house.colors.primary}]} />
             <View style={styles.houseInfo}>
               <Text style={styles.houseName}>{house.name}</Text>
               <Text style={styles.houseAnimal}>{house.animal}</Text>
@@ -96,17 +125,21 @@ export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> 
       </ScrollView>
 
       <View style={styles.sectionTitle}>
-        <Text style={styles.sectionText}>{houseName || 'Personajes'}</Text>
-        <Text onPress={() => navigation.navigate('Search')}>Buscar</Text>
+        <Text style={styles.sectionText}>Personajes ({characters.length})</Text>
       </View>
       <FlatList
-        data={houseName ? characters.filter(c => c.house === houseName) : characters}
-        ListEmptyComponent={<Text>Sin personajes para esta casa.</Text>}
+        data={characters}
+        ListEmptyComponent={<Text style={styles.emptyText}>Sin personajes disponibles.</Text>}
         renderItem={({item}) => (
-          <CharacterCard character={item} onPress={id => navigation.navigate('CharacterDetail', {id})} />
+          <CharacterCard
+            character={item}
+            onPress={id => navigation.navigate('CharacterDetail', {id})}
+          />
         )}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.listContent}
+        initialNumToRender={12}
+        windowSize={7}
       />
     </SafeAreaView>
   );
@@ -117,8 +150,18 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F5F5F5',
   },
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    marginTop: 12,
+    color: '#666',
+  },
   header: {
     padding: 16,
+    paddingBottom: 4,
   },
   title: {
     fontSize: 28,
@@ -129,6 +172,22 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666',
     marginTop: 4,
+  },
+  actions: {
+    flexDirection: 'row',
+    marginTop: 12,
+  },
+  actionButton: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 18,
+    backgroundColor: '#EDE7F6',
+    marginRight: 10,
+  },
+  actionText: {
+    color: '#5E35B1',
+    fontWeight: '700',
+    fontSize: 13,
   },
   sectionTitle: {
     paddingHorizontal: 16,
@@ -142,6 +201,7 @@ const styles = StyleSheet.create({
   housesScroll: {
     paddingLeft: 16,
     paddingRight: 8,
+    paddingTop: 8,
   },
   houseCard: {
     width: 150,
@@ -173,11 +233,28 @@ const styles = StyleSheet.create({
   },
   listContent: {
     padding: 8,
+    paddingBottom: 24,
+  },
+  emptyText: {
+    textAlign: 'center',
+    color: '#757575',
+    marginTop: 24,
   },
   errorText: {
     color: '#d32f2f',
     textAlign: 'center',
-    margin: 24,
+    marginHorizontal: 24,
     fontSize: 16,
+  },
+  primaryButton: {
+    marginTop: 16,
+    backgroundColor: '#7B1FA2',
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+    borderRadius: 20,
+  },
+  primaryButtonText: {
+    color: '#fff',
+    fontWeight: '700',
   },
 });

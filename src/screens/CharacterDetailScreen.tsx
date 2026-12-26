@@ -1,9 +1,6 @@
 import type {StackScreenProps} from '@react-navigation/stack';
 import React from 'react';
-import {RouteProp, useRoute} from '@react-navigation/native';
 import {
-  ActivityIndicator,
-  SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -11,46 +8,21 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import type {RootStackParamList} from '../types';
 import {useAppStore} from '../store/useAppStore';
-import {getCharacterById} from '../services/api';
 
-type Route = RouteProp<RootStackParamList, 'CharacterDetail'>;
-
-export const CharacterDetailScreen: React.FC<StackScreenProps<RootStackParamList, 'CharacterDetail'>> = ({navigation}) => {
-  const route = useRoute<Route>();
+export const CharacterDetailScreen: React.FC<
+  StackScreenProps<RootStackParamList, 'CharacterDetail'>
+> = ({route, navigation}) => {
   const {id} = route.params;
-  const character = useAppStore((state) => state.getCharacterById(id));
-  const [isLoading, setIsLoading] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
-
-  React.useEffect(() => {
-    if (character) return;
-    setIsLoading(true);
-    getCharacterById(id)
-      .then(() => {
-        // Los datos se cargan en el store vía API real; aquí se mantiene placeholder
-        setIsLoading(false);
-      })
-      .catch(() => {
-        setError('No se pudo cargar el personaje');
-        setIsLoading(false);
-      });
-  }, [character, id]);
+  const character = useAppStore(state => state.getCharacterById(id));
 
   if (!character) {
-    if (isLoading) {
-      return (
-        <SafeAreaView style={styles.container}>
-          <StatusBar barStyle="dark-content" />
-          <ActivityIndicator size="large" color="#7B1FA2" />
-        </SafeAreaView>
-      );
-    }
     return (
       <SafeAreaView style={styles.container}>
         <StatusBar barStyle="dark-content" />
-        <Text style={styles.errorText}>{error || 'Personaje no encontrado'}</Text>
+        <Text style={styles.errorText}>Personaje no encontrado</Text>
       </SafeAreaView>
     );
   }

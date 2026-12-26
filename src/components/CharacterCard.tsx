@@ -1,5 +1,5 @@
-import React from 'react';
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import React, {useState} from 'react';
+import {Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import type {Character} from '../types';
 
 type Props = {
@@ -8,19 +8,26 @@ type Props = {
 };
 
 export const CharacterCard: React.FC<Props> = ({character, onPress}) => {
+  const [imageFailed, setImageFailed] = useState(false);
+  const showImage = Boolean(character.image) && !imageFailed;
+
   return (
     <TouchableOpacity style={styles.card} onPress={() => onPress(character.id)}>
-      <View style={styles.avatar}>
-        <Text style={styles.initial}>
-          {character.name.charAt(0)}
-        </Text>
-      </View>
+      {showImage ? (
+        <Image
+          source={{uri: character.image ?? undefined}}
+          style={styles.avatar}
+          onError={() => setImageFailed(true)}
+        />
+      ) : (
+        <View style={styles.avatar}>
+          <Text style={styles.initial}>{character.name.charAt(0)}</Text>
+        </View>
+      )}
       <View style={styles.info}>
         <Text style={styles.name}>{character.name}</Text>
-        <Text style={styles.role}>{character.role}</Text>
-        {character.house && (
-          <Text style={styles.house}>{character.house}</Text>
-        )}
+        {character.role ? <Text style={styles.role}>{character.role}</Text> : null}
+        {character.house ? <Text style={styles.house}>{character.house}</Text> : null}
       </View>
     </TouchableOpacity>
   );
