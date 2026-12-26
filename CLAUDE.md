@@ -39,7 +39,7 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 | `src/navigation/AppNavigator.tsx` | Stack: `Home` y `CharacterDetail` sin cabecera; `Search`, `HouseDetail`, `Spells`, `SpellDetail` con cabecera y botón atrás |
 | `src/screens/HomeScreen.tsx` | Muestra la caché al instante, refresca desde la API en segundo plano, guarda el resultado y ofrece Reintentar; accesos a Buscar y Hechizos |
 | `src/screens/SearchScreen.tsx` | Búsqueda de personajes por nombre sobre el store |
-| `src/screens/CharacterDetailScreen.tsx` | Ficha del personaje desde el store; botón Cerrar vuelve atrás |
+| `src/screens/CharacterDetailScreen.tsx` | Ficha del personaje con foto remota (fallback a inicial), datos y botón Cerrar |
 | `src/screens/HouseDetailScreen.tsx` | Banner de la casa, fundador, animal, elemento, sala común, colores y miembros reales |
 | `src/screens/SpellsScreen.tsx` | Lista de hechizos con filtro por nombre |
 | `src/screens/SpellDetailScreen.tsx` | Detalle de hechizo (conjuro, efecto, descripción) |
@@ -62,6 +62,7 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 - Datos reales de hp-api: `/characters` (437) y `/spells` (77). Las casas son catálogo local.
 - Campos traducidos al español: casa de sangre, especie, género, rol, fechas `dd/mm/aaaa` y descripción con patronus/varita/ojos/cabello.
 - Descripciones de hechizos traducidas al español (77/77).
+- `CharacterDetailScreen` muestra la foto remota del personaje (180×220) con fallback a la inicial si no existe o falla la carga.
 - Caché offline: al abrir sin red muestra la última descarga (con aviso) y se refresca al recuperar conexión con Reintentar o al reiniciar.
 - Verificado en Samsung SM-A217M (Android 16): listado, búsqueda de personajes, ficha, casa con miembros, lista de hechizos con filtro, detalle de hechizo y arranque en modo avión.
 - TypeScript sin errores; Jest 11/11.

@@ -1,6 +1,7 @@
 import type {StackScreenProps} from '@react-navigation/stack';
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {
+  Image,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -17,6 +18,11 @@ export const CharacterDetailScreen: React.FC<
 > = ({route, navigation}) => {
   const {id} = route.params;
   const character = useAppStore(state => state.getCharacterById(id));
+  const [imageFailed, setImageFailed] = useState(false);
+
+  useEffect(() => {
+    setImageFailed(false);
+  }, [id]);
 
   if (!character) {
     return (
@@ -31,9 +37,18 @@ export const CharacterDetailScreen: React.FC<
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.avatar}>
-          <Text style={styles.initial}>{character.name.charAt(0)}</Text>
-        </View>
+        {character.image && !imageFailed ? (
+          <Image
+            source={{uri: character.image}}
+            style={styles.photo}
+            onError={() => setImageFailed(true)}
+            accessibilityLabel={`Foto de ${character.name}`}
+          />
+        ) : (
+          <View style={styles.avatar}>
+            <Text style={styles.initial}>{character.name.charAt(0)}</Text>
+          </View>
+        )}
         <Text style={styles.name}>{character.name}</Text>
         <Text style={styles.role}>{character.role}</Text>
         {character.house && (
@@ -60,10 +75,12 @@ export const CharacterDetailScreen: React.FC<
             <Text style={styles.value}>{character.birthDate}</Text>
           </View>
         )}
-        <View style={styles.descriptionContainer}>
-          <Text style={styles.descriptionLabel}>Descripción</Text>
-          <Text style={styles.description}>{character.description}</Text>
-        </View>
+        {character.description ? (
+          <View style={styles.descriptionContainer}>
+            <Text style={styles.descriptionLabel}>Descripción</Text>
+            <Text style={styles.description}>{character.description}</Text>
+          </View>
+        ) : null}
         <TouchableOpacity style={styles.closeButton} onPress={() => navigation.goBack()}>
           <Text style={styles.closeButtonText}>Cerrar</Text>
         </TouchableOpacity>
@@ -80,6 +97,13 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: 20,
     alignItems: 'center',
+  },
+  photo: {
+    width: 180,
+    height: 220,
+    borderRadius: 16,
+    backgroundColor: '#EDE7F6',
+    marginBottom: 16,
   },
   avatar: {
     width: 100,
