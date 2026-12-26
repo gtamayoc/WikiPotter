@@ -17,9 +17,12 @@ cd android && ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" ./gradlew -PreactNativeAr
 #   añadir -Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE
 
 adb install -r android/app/build/outputs/apk/release/app-release.apk
+
+# AAB para Google Play (firmado con el keystore de release)
+cd android && ANDROID_HOME="$LOCALAPPDATA/Android/Sdk" ./gradlew -PreactNativeArchitectures=arm64-v8a :app:bundleRelease
 ```
 
-Salida: `android/app/build/outputs/apk/release/app-release.apk` (~23 MB).
+Salidas: `android/app/build/outputs/apk/release/app-release.apk` (~23 MB) y `android/app/build/outputs/bundle/release/app-release.aab` (~22 MB, no versionados).
 
 ## Flujo de commits
 
@@ -76,6 +79,7 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 - Pruebas de componentes con `react-test-renderer` 18.2.0 y preset `react-native` de Jest (config en `package.json`).
 - Accesibilidad: botones con `accessibilityRole="button"` y etiqueta descriptiva (Buscar, Hechizos, casas, tarjetas, Reintentar, Borrar búsqueda, Cerrar), imágenes con «Foto de …», campos con `accessibilityLabel`, títulos con `accessibilityRole="header"`, inicial decorativa oculta al lector de pantalla y `hitSlop` en botones pequeños.
 - Estados vacíos: búsqueda distingue «No hay personajes cargados…» de «No se encontraron personajes para «X»»; hechizos indica el texto buscado; casa/hechizo no encontrados centrados con barra de estado.
+- Versión 1.1.0 (versionCode 2). AAB generado en `android/app/build/outputs/bundle/release/app-release.aab` y verificado con `keytool -printcert -jarfile`: firmado por CN=WikiPotter, incluye `base/manifest/AndroidManifest.xml`, `base/assets/index.android.bundle` y `base/dex/classes.dex`.
 - TypeScript sin errores; Jest 40/40 (8 suites).
 
 ## Trampas conocidas
@@ -93,8 +97,11 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 - NetInfo necesita el permiso `ACCESS_NETWORK_STATE` en `AndroidManifest.xml`; sin él el listener no recibe cambios.
 - El estado «sin red» que muestra NetInfo fija el aviso con el mismo texto que usa `loadData` al fallar; al reconectar, `loadData` limpia `error` y guarda la caché.
 
-## Próxima iteración
+## Estado: en espera (standby)
 
-1. Subir `versionCode`/`versionName` y preparar el AAB para Google Play.
-2. Revisar contraste de colores y tamaños táctiles mínimos (48 dp) en cabeceras y tarjetas.
-3. Pruebas de `HouseDetailScreen` y `SpellDetailScreen`.
+El AAB 1.1.0 está listo pero la publicación en Google Play queda en pausa mientras el usuario prepara mejoras de contenido/funcionalidad. Antes de subirlo:
+
+1. Confirmar el keystore de release (respaldo de `android/keystore.properties` y `android/wikipotter-release.keystore`; si se genera uno nuevo, registrarlo como upload key en Play Console).
+2. Completar en Play Console ficha de tienda, política de privacidad y formulario Data Safety (la app usa internet y almacenamiento local, sin cuentas ni analítica).
+3. Subir `versionCode` en cada AAB nuevo (ahora 2 / 1.1.0).
+4. Pendientes técnicos opcionales: contraste y tamaños táctiles (48 dp), pruebas de `HouseDetailScreen` y `SpellDetailScreen`, `bundleRelease` en el script de build si se quiere AAB + APK juntos.
