@@ -65,6 +65,8 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 | `android/` | Proyecto Gradle; `app/build.gradle` genera el bundle JS en `assembleRelease` y firma release con `keystore.properties` si existe (si no, debug); icono adaptativo en `res/mipmap-anydpi-v26` + `res/drawable/ic_launcher_foreground.xml` y PNG heredados en `res/mipmap-*` |
 | `android/keystore.properties.example` | Plantilla de credenciales de firma; copiar a `android/keystore.properties` (ignorado por Git) |
 | `.claude/skills/git-commit` | Skill de commits Conventional Commits (copia portable de `.agents/skills/git-commit`) |
+| `docs/` | Landing pública y política de privacidad para GitHub Pages: `index.html`, `privacidad.html`, `styles.css`, `icon.png`, `og-image.png` (1200×630), `robots.txt`, `sitemap.xml`, `.nojekyll` y `google7071a7847b4eeccc.html` (verificación de Search Console) |
+| `README.md` | Presentación del proyecto con palabras clave, características, comandos y enlaces a la landing y la política de privacidad |
 
 ## Estado actual (26-12-2026)
 
@@ -81,6 +83,10 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 - Estados vacíos: búsqueda distingue «No hay personajes cargados…» de «No se encontraron personajes para «X»»; hechizos indica el texto buscado; casa/hechizo no encontrados centrados con barra de estado.
 - Versión 1.1.0 (versionCode 2). AAB generado en `android/app/build/outputs/bundle/release/app-release.aab` y verificado con `keytool -printcert -jarfile`: firmado por CN=WikiPotter, incluye `base/manifest/AndroidManifest.xml`, `base/assets/index.android.bundle` y `base/dex/classes.dex`.
 - TypeScript sin errores; Jest 40/40 (8 suites).
+- SEO/publicación web (26-12-2026): el repo es **público** y GitHub Pages sirve solo `docs/` desde la rama `master` en https://gtamayoc.github.io/WikiPotter/ (todas las páginas, `robots.txt`, `sitemap.xml`, `og-image.png` responden 200).
+- Landing optimizada con la skill `seo` (addyosmani/web-quality-skills): `title`, `meta description`, Open Graph + Twitter `summary_large_image`, JSON-LD `MobileApplication` + `WebSite`, canónica y `lang="es"`. Las URLs canónicas, OG y sitemap apuntan a `https://gtamayoc.github.io/WikiPotter/`.
+- Búsqueda en Google: propiedad de prefijo de URL verificada en Search Console (meta `google-site-verification` en `docs/index.html` y archivo `docs/google7071a7847b4eeccc.html`); `sitemap.xml` enviado y en estado «Correcto».
+- `docs/privacidad.html` es la URL de política de privacidad para Play Console: https://gtamayoc.github.io/WikiPotter/privacidad.html
 
 ## Trampas conocidas
 
@@ -96,12 +102,14 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 - Con el preset `react-native`, las pruebas de componentes necesitan `act()` y desmontar el árbol (`afterEach`) si se modifica el store de Zustand entre pruebas para evitar avisos de `act`.
 - NetInfo necesita el permiso `ACCESS_NETWORK_STATE` en `AndroidManifest.xml`; sin él el listener no recibe cambios.
 - El estado «sin red» que muestra NetInfo fija el aviso con el mismo texto que usa `loadData` al fallar; al reconectar, `loadData` limpia `error` y guarda la caché.
+- GitHub Pages solo se pudo activar al hacer público el repo (el plan no admite Pages en repos privados). Si cambia la URL del sitio, hay que actualizar a la vez las canónicas, OG, `robots.txt` y `sitemap.xml` de `docs/`.
+- `docs/og-image.png` se generó con `System.Drawing` de PowerShell (degradado morado, icono redondo, textos); el `icon.png` cuadrado de `docs/` es el del lanzador. Si se regenera, mantener 1200×630 y actualizar `og:image:width/height` si cambia.
 
 ## Estado: en espera (standby)
 
 El AAB 1.1.0 está listo pero la publicación en Google Play queda en pausa mientras el usuario prepara mejoras de contenido/funcionalidad. Antes de subirlo:
 
 1. Confirmar el keystore de release (respaldo de `android/keystore.properties` y `android/wikipotter-release.keystore`; si se genera uno nuevo, registrarlo como upload key en Play Console).
-2. Completar en Play Console ficha de tienda, política de privacidad y formulario Data Safety (la app usa internet y almacenamiento local, sin cuentas ni analítica).
+2. Completar en Play Console ficha de tienda, política de privacidad (usar https://gtamayoc.github.io/WikiPotter/privacidad.html) y formulario Data Safety (la app usa internet y almacenamiento local, sin cuentas ni analítica).
 3. Subir `versionCode` en cada AAB nuevo (ahora 2 / 1.1.0).
 4. Pendientes técnicos opcionales: contraste y tamaños táctiles (48 dp), pruebas de `HouseDetailScreen` y `SpellDetailScreen`, `bundleRelease` en el script de build si se quiere AAB + APK juntos.
