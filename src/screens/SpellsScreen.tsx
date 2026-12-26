@@ -18,8 +18,9 @@ export const SpellsScreen: React.FC<StackScreenProps<RootStackParamList, 'Spells
   const spells = useAppStore(state => state.spells);
   const [query, setQuery] = useState('');
 
+  const trimmed = query.trim();
   const filtered = spells.filter(spell =>
-    spell.name.toLowerCase().includes(query.trim().toLowerCase()),
+    spell.name.toLowerCase().includes(trimmed.toLowerCase()),
   );
 
   return (
@@ -32,6 +33,8 @@ export const SpellsScreen: React.FC<StackScreenProps<RootStackParamList, 'Spells
           value={query}
           onChangeText={setQuery}
           autoCorrect={false}
+          accessibilityLabel="Buscar hechizo"
+          returnKeyType="search"
         />
       </View>
       <FlatList
@@ -39,17 +42,21 @@ export const SpellsScreen: React.FC<StackScreenProps<RootStackParamList, 'Spells
         keyExtractor={item => item.id}
         initialNumToRender={15}
         contentContainerStyle={styles.listContent}
+        keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
           <Text style={styles.emptyText}>
             {spells.length === 0
-              ? 'No hay hechizos cargados.'
-              : 'Ningún hechizo coincide con la búsqueda.'}
+              ? 'No hay hechizos cargados. Vuelve al inicio y reintenta la carga.'
+              : `Ningún hechizo coincide con «${trimmed}».`}
           </Text>
         }
         renderItem={({item}) => (
           <TouchableOpacity
             style={styles.card}
             onPress={() => navigation.navigate('SpellDetail', {id: item.id})}
+            accessibilityRole="button"
+            accessibilityLabel={item.effect ? `${item.name}. ${item.effect}` : item.name}
+            accessibilityHint="Abre el detalle del hechizo"
           >
             <Text style={styles.name}>{item.name}</Text>
             {item.effect ? (
@@ -108,5 +115,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: '#757575',
     marginTop: 24,
+    marginHorizontal: 24,
+    lineHeight: 20,
   },
 });

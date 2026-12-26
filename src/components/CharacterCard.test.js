@@ -69,6 +69,19 @@ test('al pulsar llama a onPress con el id', async () => {
   expect(onPress).toHaveBeenCalledWith('c1');
 });
 
+test('expone rol y etiqueta accesible con nombre, rol y casa', async () => {
+  let tree;
+  await act(async () => {
+    tree = renderer.create(<CharacterCard character={baseCharacter} onPress={jest.fn()} />);
+  });
+  const root = tree.root.findByType(TouchableOpacity);
+  expect(root.props.accessibilityRole).toBe('button');
+  expect(root.props.accessibilityLabel).toBe(
+    'Harry Potter, Estudiante de Hogwarts, Gryffindor',
+  );
+  expect(tree.root.findByType(Image).props.accessibilityLabel).toBe('Foto de Harry Potter');
+});
+
 test('omite rol y casa si vienen vacíos', async () => {
   let tree;
   await act(async () => {

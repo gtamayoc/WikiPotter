@@ -16,7 +16,10 @@ export const HouseDetailScreen: React.FC<
   if (!house) {
     return (
       <SafeAreaView style={styles.container}>
-        <Text style={styles.emptyText}>Casa no encontrada.</Text>
+        <StatusBar barStyle="dark-content" />
+        <View style={styles.center}>
+          <Text style={styles.emptyText}>Casa no encontrada.</Text>
+        </View>
       </SafeAreaView>
     );
   }
@@ -39,7 +42,9 @@ export const HouseDetailScreen: React.FC<
               <View
                 style={[styles.colorStripe, {backgroundColor: house.colors.secondary}]}
               />
-              <Text style={styles.houseName}>{house.name}</Text>
+              <Text style={styles.houseName} accessibilityRole="header">
+                {house.name}
+              </Text>
               <Text style={styles.description}>{house.description}</Text>
             </View>
             <View style={styles.details}>
@@ -50,12 +55,24 @@ export const HouseDetailScreen: React.FC<
               <View style={styles.colorsRow}>
                 <Text style={styles.label}>Colores</Text>
                 <View style={styles.swatches}>
-                  <View style={[styles.swatch, {backgroundColor: house.colors.primary}]} />
-                  <View style={[styles.swatch, {backgroundColor: house.colors.secondary}]} />
+                  <View
+                    style={[styles.swatch, {backgroundColor: house.colors.primary}]}
+                    accessible
+                    accessibilityRole="image"
+                    accessibilityLabel={`Color primario ${house.colors.primary}`}
+                  />
+                  <View
+                    style={[styles.swatch, {backgroundColor: house.colors.secondary}]}
+                    accessible
+                    accessibilityRole="image"
+                    accessibilityLabel={`Color secundario ${house.colors.secondary}`}
+                  />
                 </View>
               </View>
             </View>
-            <Text style={styles.sectionTitle}>Miembros ({members.length})</Text>
+            <Text style={styles.sectionTitle} accessibilityRole="header">
+              Miembros ({members.length})
+            </Text>
             {members.length === 0 && (
               <Text style={styles.emptyText}>
                 No hay miembros de esta casa cargados.
@@ -162,6 +179,11 @@ const styles = StyleSheet.create({
     color: '#212121',
     paddingHorizontal: 16,
     marginBottom: 4,
+  },
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   emptyText: {
     textAlign: 'center',

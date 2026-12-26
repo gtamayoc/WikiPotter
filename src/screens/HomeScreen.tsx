@@ -121,7 +121,12 @@ export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> 
         <StatusBar barStyle="dark-content" />
         <View style={styles.center}>
           <Text style={styles.errorText}>{error}</Text>
-          <TouchableOpacity style={styles.primaryButton} onPress={loadData}>
+          <TouchableOpacity
+            style={styles.primaryButton}
+            onPress={loadData}
+            accessibilityRole="button"
+            accessibilityLabel="Reintentar carga de datos"
+          >
             <Text style={styles.primaryButtonText}>Reintentar</Text>
           </TouchableOpacity>
         </View>
@@ -133,18 +138,24 @@ export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> 
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
-        <Text style={styles.title}>Wiki Potter</Text>
+        <Text style={styles.title} accessibilityRole="header">
+          Wiki Potter
+        </Text>
         <Text style={styles.subtitle}>Personajes, casas y hechizos de Hogwarts</Text>
         <View style={styles.actions}>
           <TouchableOpacity
             style={styles.actionButton}
             onPress={() => navigation.navigate('Search')}
+            accessibilityRole="button"
+            accessibilityLabel="Buscar personajes"
           >
             <Text style={styles.actionText}>Buscar</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.actionButton}
             onPress={() => navigation.navigate('Spells')}
+            accessibilityRole="button"
+            accessibilityLabel={`Ver hechizos, ${spells.length} disponibles`}
           >
             <Text style={styles.actionText}>Hechizos ({spells.length})</Text>
           </TouchableOpacity>
@@ -154,14 +165,20 @@ export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> 
       {error ? (
         <View style={styles.offlineBanner}>
           <Text style={styles.offlineText}>{error}</Text>
-          <TouchableOpacity onPress={loadData}>
+          <TouchableOpacity
+            onPress={loadData}
+            accessibilityRole="button"
+            accessibilityLabel="Reintentar carga de datos"
+          >
             <Text style={styles.retryText}>Reintentar</Text>
           </TouchableOpacity>
         </View>
       ) : null}
 
       <View style={styles.sectionTitle}>
-        <Text style={styles.sectionText}>Casas de Hogwarts</Text>
+        <Text style={styles.sectionText} accessibilityRole="header">
+          Casas de Hogwarts
+        </Text>
       </View>
       <ScrollView
         horizontal
@@ -173,6 +190,9 @@ export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> 
             key={house.id}
             style={styles.houseCard}
             onPress={() => navigation.navigate('HouseDetail', {id: house.id})}
+            accessibilityRole="button"
+            accessibilityLabel={`Casa ${house.name}, ${house.animal}`}
+            accessibilityHint="Abre el detalle de la casa"
           >
             <View style={[styles.houseColor, {backgroundColor: house.colors.primary}]} />
             <View style={styles.houseInfo}>
@@ -184,7 +204,9 @@ export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> 
       </ScrollView>
 
       <View style={styles.sectionTitle}>
-        <Text style={styles.sectionText}>Personajes ({characters.length})</Text>
+        <Text style={styles.sectionText} accessibilityRole="header">
+          Personajes ({characters.length})
+        </Text>
       </View>
       <FlatList
         data={characters}

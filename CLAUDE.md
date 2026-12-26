@@ -38,7 +38,8 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 | `App.tsx` | Envuelve `AppNavigator` en `SafeAreaProvider` (insets bajo edge-to-edge) |
 | `src/navigation/AppNavigator.tsx` | Stack: `Home` y `CharacterDetail` sin cabecera; `Search`, `HouseDetail`, `Spells`, `SpellDetail` con cabecera y botón atrás |
 | `src/screens/HomeScreen.tsx` | Muestra la caché al instante, refresca desde la API en segundo plano, guarda el resultado y ofrece Reintentar; escucha NetInfo para refrescar solo al recuperar conexión; accesos a Buscar y Hechizos |
-| `src/screens/SearchScreen.tsx` | Búsqueda de personajes por nombre sobre el store |
+| `src/screens/SearchScreen.tsx` | Búsqueda de personajes por nombre sobre el store, con botón de borrar solo si hay texto y mensajes vacíos distintos (sin cargar, sin coincidencias) |
+| `src/screens/SearchScreen.test.js` | Pruebas de búsqueda: etiquetas accesibles, botón borrar, mensajes vacíos y filtrado |
 | `src/screens/CharacterDetailScreen.tsx` | Ficha del personaje con foto remota (fallback a inicial), datos y botón Cerrar |
 | `src/screens/CharacterDetailScreen.test.js` | Pruebas de pantalla: foto, fallback, sin foto, personaje inexistente y Cerrar |
 | `src/screens/HouseDetailScreen.tsx` | Banner de la casa, fundador, animal, elemento, sala común, colores y miembros reales |
@@ -68,10 +69,12 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 - `CharacterDetailScreen` muestra la foto remota del personaje (180×220) con fallback a la inicial si no existe o falla la carga.
 - Caché offline: al abrir sin red muestra la última descarga (con aviso) y se refresca automáticamente al volver la conexión (NetInfo) o con Reintentar. Caduca a las 24 h y las claves de versiones anteriores se eliminan solas.
 - Icono definitivo: rayo dorado sobre círculo morado (fondo `#7B1FA2`), adaptativo para Android 8+ y PNG para versiones anteriores.
-- Verificado en Samsung SM-A217M (Android 16): listado, búsqueda de personajes, ficha, casa con miembros, lista de hechizos con filtro, detalle de hechizo, arranque en modo avión, aviso al perder red y refresco automático al recuperarla, y icono en el lanzador.
+- Verificado en Samsung SM-A217M (Android 16): listado, búsqueda de personajes (coincidencias y estado vacío con «Zzz»), ficha, casa con miembros, lista de hechizos con filtro, detalle de hechizo, arranque en modo avión, aviso al perder red y refresco automático al recuperarla, icono en el lanzador y etiquetas `content-desc` en el volcado de UI.
 - Firma de producción: `android/wikipotter-release.keystore` (PKCS12, alias `wikipotter`, válido 10000 días) con credenciales en `android/keystore.properties`, ambos ignorados por Git. Si falta el archivo, release vuelve al keystore de debug.
 - Pruebas de componentes con `react-test-renderer` 18.2.0 y preset `react-native` de Jest (config en `package.json`).
-- TypeScript sin errores; Jest 24/24 (5 suites).
+- Accesibilidad: botones con `accessibilityRole="button"` y etiqueta descriptiva (Buscar, Hechizos, casas, tarjetas, Reintentar, Borrar búsqueda, Cerrar), imágenes con «Foto de …», campos con `accessibilityLabel`, títulos con `accessibilityRole="header"`, inicial decorativa oculta al lector de pantalla y `hitSlop` en botones pequeños.
+- Estados vacíos: búsqueda distingue «No hay personajes cargados…» de «No se encontraron personajes para «X»»; hechizos indica el texto buscado; casa/hechizo no encontrados centrados con barra de estado.
+- TypeScript sin errores; Jest 29/29 (6 suites).
 
 ## Trampas conocidas
 
@@ -90,6 +93,6 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 
 ## Próxima iteración
 
-1. Pulir estados vacíos y accesibilidad de botones/iconos.
-2. Pruebas de componentes de `HomeScreen` (NetInfo/API simulados) y `SpellsScreen`.
-3. Subir `versionCode`/`versionName` y preparar el AAB para Google Play.
+1. Pruebas de componentes de `HomeScreen` (NetInfo/API simulados) y `SpellsScreen`.
+2. Subir `versionCode`/`versionName` y preparar el AAB para Google Play.
+3. Revisar contraste de colores y tamaños táctiles mínimos (48 dp) en cabeceras y tarjetas.

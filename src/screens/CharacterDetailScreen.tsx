@@ -42,14 +42,18 @@ export const CharacterDetailScreen: React.FC<
             source={{uri: character.image}}
             style={styles.photo}
             onError={() => setImageFailed(true)}
+            accessibilityRole="image"
             accessibilityLabel={`Foto de ${character.name}`}
+            accessibilityIgnoresInvertColors
           />
         ) : (
-          <View style={styles.avatar}>
+          <View style={styles.avatar} importantForAccessibility="no-hide-descendants">
             <Text style={styles.initial}>{character.name.charAt(0)}</Text>
           </View>
         )}
-        <Text style={styles.name}>{character.name}</Text>
+        <Text style={styles.name} accessibilityRole="header">
+          {character.name}
+        </Text>
         <Text style={styles.role}>{character.role}</Text>
         {character.house && (
           <View style={styles.detailRow}>
@@ -81,7 +85,12 @@ export const CharacterDetailScreen: React.FC<
             <Text style={styles.description}>{character.description}</Text>
           </View>
         ) : null}
-        <TouchableOpacity style={styles.closeButton} onPress={() => navigation.goBack()}>
+        <TouchableOpacity
+          style={styles.closeButton}
+          onPress={() => navigation.goBack()}
+          accessibilityRole="button"
+          accessibilityLabel={`Cerrar ficha de ${character.name}`}
+        >
           <Text style={styles.closeButtonText}>Cerrar</Text>
         </TouchableOpacity>
       </ScrollView>

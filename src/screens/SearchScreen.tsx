@@ -19,9 +19,17 @@ export const SearchScreen: React.FC<StackScreenProps<RootStackParamList, 'Search
   const {characters, searchQuery, setSearchQuery} = useAppStore();
   const [query, setQuery] = useState('');
 
+  const trimmed = query.trim();
   const filtered = characters.filter((c) =>
-    c.name.toLowerCase().includes(query.toLowerCase()),
+    c.name.toLowerCase().includes(trimmed.toLowerCase()),
   );
+
+  const emptyMessage =
+    characters.length === 0
+      ? 'No hay personajes cargados. Vuelve al inicio y reintenta la carga.'
+      : trimmed
+      ? `No se encontraron personajes para «${trimmed}».`
+      : 'No hay personajes disponibles.';
 
   return (
     <SafeAreaView style={styles.container}>
@@ -36,21 +44,37 @@ export const SearchScreen: React.FC<StackScreenProps<RootStackParamList, 'Search
             setQuery(text);
             setSearchQuery(text);
           }}
+          accessibilityLabel="Buscar personaje"
+          returnKeyType="search"
+          autoCorrect={false}
         />
-        <TouchableOpacity style={styles.clearButton} onPress={() => setQuery('')}>
-          <Text style={styles.clearText}>✕</Text>
-        </TouchableOpacity>
+        {query.length > 0 ? (
+          <TouchableOpacity
+            style={styles.clearButton}
+            onPress={() => {
+              setQuery('');
+              setSearchQuery('');
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Borrar búsqueda"
+            hitSlop={8}
+          >
+            <Text style={styles.clearText}>✕</Text>
+          </TouchableOpacity>
+        ) : null}
       </View>
       <FlatList
         data={filtered}
         renderItem={({item}) => (
-          <CharacterCard character={item} onPress={id => navigation.navigate('CharacterDetail', {id})} />
+          <CharacterCard
+            character={item}
+            onPress={id => navigation.navigate('CharacterDetail', {id})}
+          />
         )}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.listContent}
-        ListEmptyComponent={
-          <Text style={styles.emptyText}>No se encontraron personajes</Text>
-        }
+        keyboardShouldPersistTaps="handled"
+        ListEmptyComponent={<Text style={styles.emptyText}>{emptyMessage}</Text>}
       />
     </SafeAreaView>
   );
@@ -93,6 +117,8 @@ const styles = StyleSheet.create({
     color: '#666',
     textAlign: 'center',
     marginTop: 32,
+    marginHorizontal: 24,
     fontSize: 16,
+    lineHeight: 22,
   },
 });

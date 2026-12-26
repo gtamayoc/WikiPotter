@@ -11,16 +11,29 @@ export const CharacterCard: React.FC<Props> = ({character, onPress}) => {
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = Boolean(character.image) && !imageFailed;
 
+  const label = [character.name, character.role, character.house]
+    .filter(Boolean)
+    .join(', ');
+
   return (
-    <TouchableOpacity style={styles.card} onPress={() => onPress(character.id)}>
+    <TouchableOpacity
+      style={styles.card}
+      onPress={() => onPress(character.id)}
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint="Abre la ficha del personaje"
+    >
       {showImage ? (
         <Image
           source={{uri: character.image ?? undefined}}
           style={styles.avatar}
           onError={() => setImageFailed(true)}
+          accessibilityIgnoresInvertColors
+          accessibilityLabel={`Foto de ${character.name}`}
         />
       ) : (
-        <View style={styles.avatar}>
+        <View style={styles.avatar} importantForAccessibility="no-hide-descendants">
           <Text style={styles.initial}>{character.name.charAt(0)}</Text>
         </View>
       )}

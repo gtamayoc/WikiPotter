@@ -13,7 +13,9 @@ export const SpellDetailScreen: React.FC<
   if (!spell) {
     return (
       <SafeAreaView style={styles.container}>
-        <Text style={styles.emptyText}>Hechizo no encontrado.</Text>
+        <View style={styles.center}>
+          <Text style={styles.emptyText}>Hechizo no encontrado.</Text>
+        </View>
       </SafeAreaView>
     );
   }
@@ -21,7 +23,9 @@ export const SpellDetailScreen: React.FC<
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.name}>{spell.name}</Text>
+        <Text style={styles.name} accessibilityRole="header">
+          {spell.name}
+        </Text>
         <View style={styles.card}>
           {spell.incantation ? (
             <Row label="Conjuro" value={spell.incantation} />
@@ -89,6 +93,11 @@ const styles = StyleSheet.create({
     color: '#212121',
     marginTop: 6,
     lineHeight: 22,
+  },
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   emptyText: {
     textAlign: 'center',
