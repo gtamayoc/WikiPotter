@@ -8,7 +8,7 @@ Datos en vivo desde la API pública hp-api (`https://hp-api.onrender.com/api`), 
 ```bash
 npm install --legacy-peer-deps          # instalar dependencias
 node_modules/.bin/tsc --noEmit          # verificación de tipos
-npm test -- --runInBand                 # Jest (store, normalización, caché)
+npm test -- --runInBand                 # Jest (preset react-native): store, API, caché, componentes
 npm start                               # Metro (solo desarrollo con servidor)
 
 # APK de prueba offline (incluye bundle JS embebido, firma debug, arm64-v8a)
@@ -40,11 +40,13 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 | `src/screens/HomeScreen.tsx` | Muestra la caché al instante, refresca desde la API en segundo plano, guarda el resultado y ofrece Reintentar; escucha NetInfo para refrescar solo al recuperar conexión; accesos a Buscar y Hechizos |
 | `src/screens/SearchScreen.tsx` | Búsqueda de personajes por nombre sobre el store |
 | `src/screens/CharacterDetailScreen.tsx` | Ficha del personaje con foto remota (fallback a inicial), datos y botón Cerrar |
+| `src/screens/CharacterDetailScreen.test.js` | Pruebas de pantalla: foto, fallback, sin foto, personaje inexistente y Cerrar |
 | `src/screens/HouseDetailScreen.tsx` | Banner de la casa, fundador, animal, elemento, sala común, colores y miembros reales |
 | `src/screens/SpellsScreen.tsx` | Lista de hechizos con filtro por nombre |
 | `src/screens/SpellDetailScreen.tsx` | Detalle de hechizo (conjuro, efecto, descripción) |
 | `src/screens/index.ts` | Barril que reexporta las pantallas |
 | `src/components/CharacterCard.tsx` | Tarjeta de personaje con imagen remota y fallback a inicial |
+| `src/components/CharacterCard.test.js` | Pruebas de componente (react-test-renderer): foto, inicial, error de imagen y pulsación |
 | `src/store/useAppStore.ts` | Zustand: personajes, casas, hechizos, búsqueda |
 | `src/store/useAppStore.test.js` | Pruebas del store y del catálogo de casas |
 | `src/services/api.ts` | Cliente Axios contra hp-api y mapeadores `mapCharacter` / `mapSpell` |
@@ -54,7 +56,8 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 | `src/data/houses.ts` | Catálogo local de las 4 casas (hp-api devuelve 404 en `/houses`) |
 | `src/data/spellTranslations.ts` | Traducciones al español de las 77 descripciones de hechizos de hp-api, indexadas por nombre en minúsculas |
 | `src/types/index.ts` | Tipos e interfaz `RootStackParamList` |
-| `android/` | Proyecto Gradle; `app/build.gradle` genera el bundle JS en `assembleRelease`; icono adaptativo en `res/mipmap-anydpi-v26` + `res/drawable/ic_launcher_foreground.xml` y PNG heredados en `res/mipmap-*` |
+| `android/` | Proyecto Gradle; `app/build.gradle` genera el bundle JS en `assembleRelease` y firma release con `keystore.properties` si existe (si no, debug); icono adaptativo en `res/mipmap-anydpi-v26` + `res/drawable/ic_launcher_foreground.xml` y PNG heredados en `res/mipmap-*` |
+| `android/keystore.properties.example` | Plantilla de credenciales de firma; copiar a `android/keystore.properties` (ignorado por Git) |
 | `.claude/skills/git-commit` | Skill de commits Conventional Commits (copia portable de `.agents/skills/git-commit`) |
 
 ## Estado actual (26-12-2026)
@@ -66,7 +69,9 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 - Caché offline: al abrir sin red muestra la última descarga (con aviso) y se refresca automáticamente al volver la conexión (NetInfo) o con Reintentar. Caduca a las 24 h y las claves de versiones anteriores se eliminan solas.
 - Icono definitivo: rayo dorado sobre círculo morado (fondo `#7B1FA2`), adaptativo para Android 8+ y PNG para versiones anteriores.
 - Verificado en Samsung SM-A217M (Android 16): listado, búsqueda de personajes, ficha, casa con miembros, lista de hechizos con filtro, detalle de hechizo, arranque en modo avión, aviso al perder red y refresco automático al recuperarla, y icono en el lanzador.
-- TypeScript sin errores; Jest 14/14.
+- Firma de producción: `android/wikipotter-release.keystore` (PKCS12, alias `wikipotter`, válido 10000 días) con credenciales en `android/keystore.properties`, ambos ignorados por Git. Si falta el archivo, release vuelve al keystore de debug.
+- Pruebas de componentes con `react-test-renderer` 18.2.0 y preset `react-native` de Jest (config en `package.json`).
+- TypeScript sin errores; Jest 24/24 (5 suites).
 
 ## Trampas conocidas
 
@@ -77,11 +82,14 @@ Cada proceso verificado se cierra con un commit Conventional Commits y push a `o
 - hp-api no trae `type` ni `light` de hechizos ni fecha de muerte; esos campos quedan vacíos/ocultos.
 - Las descripciones de hechizos llegan en inglés desde hp-api y se traducen con `SPELL_TRANSLATIONS`; si la API añade un hechizo nuevo, cae al texto original hasta que se traduzca.
 - La caché guarda `characters` y `spells` ya normalizados; las casas siguen siendo catálogo local. Al cambiar el formato hay que subir `CACHE_VERSION` en `src/services/cache.ts`: la clave pasa a `wikipotter:cache:vN` y las `wikipotter:cache:*` antiguas se borran. Con más de 24 h (`CACHE_TTL_MS`) la caché se descarta: sin red tras ese plazo no hay datos guardados.
-- La firma usa el keystore de debug; no sirve para publicar en Google Play.
+- El keystore de release se generó localmente y su contraseña solo está en `android/keystore.properties` (ignorado junto con `android/*.keystore`). Hay que respaldar ambos: si se pierden no se podrán publicar actualizaciones en Google Play. En otra máquina, copiar ambos o crear uno nuevo con `keytool`.
+- La firma de release cambia respecto a la de debug: `adb install -r` falla con `INSTALL_FAILED_UPDATE_INCOMPATIBLE`; hay que desinstalar antes.
+- Con el preset `react-native`, las pruebas de componentes necesitan `act()` y desmontar el árbol (`afterEach`) si se modifica el store de Zustand entre pruebas para evitar avisos de `act`.
 - NetInfo necesita el permiso `ACCESS_NETWORK_STATE` en `AndroidManifest.xml`; sin él el listener no recibe cambios.
 - El estado «sin red» que muestra NetInfo fija el aviso con el mismo texto que usa `loadData` al fallar; al reconectar, `loadData` limpia `error` y guarda la caché.
 
 ## Próxima iteración
 
-1. Firma de producción y pruebas de componentes con React Test Renderer.
-2. Pulir estados vacíos y accesibilidad de botones/iconos.
+1. Pulir estados vacíos y accesibilidad de botones/iconos.
+2. Pruebas de componentes de `HomeScreen` (NetInfo/API simulados) y `SpellsScreen`.
+3. Subir `versionCode`/`versionName` y preparar el AAB para Google Play.

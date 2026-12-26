@@ -8,7 +8,27 @@ def bundleRelease = tasks.register('bundleReleaseJs', Exec) {
     doFirst { dir.mkdirs() }
     commandLine 'node', 'node_modules/react-native/cli.js', 'bundle', '--platform', 'android', '--dev', 'false', '--entry-file', 'index.js', '--bundle-output', new File(dir, 'index.android.bundle'), '--assets-dest', new File(dir, 'res')
 }
+// Firma de release: si existe android/keystore.properties (no versionado) se usa
+// el keystore de producción; si no, se cae al keystore de debug para pruebas.
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+def keystoreProperties = new Properties()
+def hasReleaseKeystore = keystorePropertiesFile.exists()
+if (hasReleaseKeystore) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+    hasReleaseKeystore = keystoreProperties['storeFile'] != null &&
+        rootProject.file(keystoreProperties['storeFile']).exists()
+}
 android {
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            release {
+                storeFile rootProject.file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
     sourceSets.release.assets.srcDir(bundleDir)
     sourceSets.release.res.srcDir(bundleDir.map { it.dir('res') })
     buildFeatures { buildConfig true }
@@ -23,7 +43,7 @@ android {
         versionName "1.0"
     }
     buildTypes {
-        release { signingConfig signingConfigs.debug }
+        release { signingConfig hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug }
     }
 }
 tasks.matching { it.name == 'preReleaseBuild' }.configureEach { dependsOn bundleRelease }
