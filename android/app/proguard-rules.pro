@@ -14,3 +14,8 @@
 
 # Clases de la app referenciadas desde el manifiesto o por reflexión.
 -keep class com.giutaca123.wikipotter.** { *; }
+
+# AdMob (react-native-google-mobile-ads): módulo nativo, ViewManager del banner y
+# SDK de consentimiento UMP (regla indicada en su documentación).
+-keep class io.invertase.googlemobileads.** { *; }
+-keep class com.google.android.gms.internal.consent_sdk.** { *; }

@@ -44,6 +44,19 @@ allprojects {
     }
 }
 
+// react-native-google-mobile-ads 14.2.0 define buildConfigField (GOOGLE_MOBILE_ADS_JSON_RAW)
+// desde app-json.gradle y AGP 8 desactiva BuildConfig por defecto en las librerías. Además solo
+// declara el paquete en su AndroidManifest (package="io.invertase.googlemobileads"), que AGP 8
+// ya no usa: sin namespace explícito falla al crear las variantes.
+subprojects { subproject ->
+    if (subproject.name == 'react-native-google-mobile-ads') {
+        subproject.plugins.withId('com.android.library') {
+            subproject.android.namespace = 'io.invertase.googlemobileads'
+            subproject.android.buildFeatures.buildConfig = true
+        }
+    }
+}
+
 tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }
