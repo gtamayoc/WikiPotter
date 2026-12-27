@@ -12,7 +12,7 @@ App tipo wiki de Harry Potter para Android, gratis y en español: consulta **437
 - **Casas de Hogwarts**: fundador, animal, elemento, sala común, colores y miembros reales.
 - **Hechizos**: conjuro y descripción traducidos al español, con filtro por nombre.
 - **Sin conexión**: guarda la última descarga (caduca a las 24 h) y se actualiza sola al recuperar la red.
-- **Sin cuentas, sin anuncios, sin analítica**.
+- **Sin cuentas ni analítica propia**: se mantiene con un único banner de Google AdMob al pie de la pantalla de inicio (consentimiento UMP en el EEE/Reino Unido y opción para cambiar la elección).
 - Datos en vivo desde la API pública [hp-api](https://hp-api.onrender.com/) con caché local en AsyncStorage.
 - Accesibilidad: etiquetas `content-desc` descriptivas, estados vacíos diferenciados y botones con área táctil adecuada.
 
@@ -24,6 +24,7 @@ App tipo wiki de Harry Potter para Android, gratis y en español: consulta **437
 - Axios (HTTP)
 - AsyncStorage (persistencia local)
 - NetInfo (detección de conectividad)
+- react-native-google-mobile-ads 14.2.0 (Google AdMob + UMP; banner en la pantalla de inicio)
 
 ## Requisitos previos
 
