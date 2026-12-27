@@ -1,4 +1,4 @@
-# Ficha de tienda — Google Play Console (WikiPotter 1.1.5)
+# Ficha de tienda — Google Play Console (WikiPotter 1.1.6)
 
 Textos listos para copiar y pegar en Play Console → **Crecimiento → Presencia en la tienda → Ficha de la tienda principal**. Todo en español (es-ES / es-419; idioma predeterminado de la ficha: **Español (España)** o **Español (Latinoamérica)**).
 
@@ -52,15 +52,15 @@ Aviso: WikiPotter es un proyecto no oficial hecho por fans, sin ánimo de lucro.
 
 2071 caracteres.
 
-## 4. Novedades de la versión 1.1.5 (máx. 500 caracteres)
+## 4. Novedades de la versión 1.1.6 (máx. 500 caracteres)
 
 Este es el texto que Play Console pide en «Novedades de esta versión» (aviso «Informa a los usuarios sobre las características de la versión»). También está en `play-store/release-notes.md`, junto con el historial de versiones.
 
 ```
-Versión 1.1.5: añade un anuncio en formato banner, discreto y no invasivo, al pie de la pantalla de inicio para mantener la app gratis, con consentimiento de privacidad en Europa y opción para cambiar la elección. Incluye todo lo de la 1.1.4: compatibilidad con Android 16, optimización con R8, modo sin conexión, búsqueda instantánea, filtro de hechizos y descripciones en español.
+Versión 1.1.6: corrige la declaración de ID de publicidad de Google Play declarando explícitamente el permiso AD_ID en la app, que ya usaba el banner de Google AdMob. Mantiene todo lo de la 1.1.5: banner discreto al pie de la pantalla de inicio para mantener la app gratis, consentimiento de privacidad en Europa y opción para cambiar la elección, compatibilidad con Android 16, optimización con R8, modo sin conexión, búsqueda instantánea, filtro de hechizos y descripciones en español.
 ```
 
-382 caracteres.
+487 caracteres.
 
 ## 5. Recursos gráficos (en `play-store/`)
 
@@ -117,14 +117,15 @@ Respuestas coherentes con `docs/privacidad.html`, el manifiesto fusionado del AA
 
 Pregunta de Play: «¿Tu app usa un ID de publicidad? Esto incluye los SDK que tu app importa que usan ID de publicidad».
 
-- Respuesta desde la 1.1.5 (versionCode 7): **Sí**.
+- Respuesta desde la 1.1.5 (versionCode 7): **Sí**. Desde la 1.1.6 (versionCode 8) el permiso `com.google.android.gms.permission.AD_ID` se declara **además explícitamente** en `android/app/src/main/AndroidManifest.xml` (antes llegaba solo por fusión desde `play-services-ads`), para que el manifiesto final siempre lo incluya y desaparezca el error de Play «Un archivo de manifiesto en uno de tus artefactos activos no incluye el permiso com.google.android.gms.permission.AD_ID».
 - Motivos que hay que marcar:
   - **Publicidad o marketing** (mostrar y medir el banner de Google AdMob).
   - **Estadísticas** (medición de anuncios e informes del SDK de Google Mobile Ads).
   - **Seguridad, cumplimiento y prevención de fraudes** (detección de fraude y tráfico no válido).
   - No marcar «Desactiva los errores de la versión»: el permiso `com.google.android.gms.permission.AD_ID` sí está en el manifiesto fusionado.
 - Motivo: WikiPotter integra Google AdMob mediante `react-native-google-mobile-ads` 14.2.0 → `com.google.android.gms:play-services-ads:23.2.0` y el SDK de consentimiento UMP `com.google.android.ump:user-messaging-platform:3.0.0`.
-- Evidencia en el AAB/APK 1.1.5 (`aapt2 dump permissions`): el manifiesto fusionado **incluye** `com.google.android.gms.permission.AD_ID` (aportado por `play-services-ads`). Otros permisos reales: `android.permission.INTERNET`, `android.permission.ACCESS_NETWORK_STATE`, `android.permission.ACCESS_WIFI_STATE` (NetInfo), `android.permission.WAKE_LOCK` (play-services-ads), `com.google.android.gms.permission.ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION` y `ACCESS_ADSERVICES_TOPICS` (play-services-ads, Privacy Sandbox) y `com.giutaca123.wikipotter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (AndroidX/AGP). Verificar la lista exacta con `aapt2 dump permissions` del APK.
+- Evidencia en el AAB/APK 1.1.6 (`aapt2 dump permissions` y `AndroidManifest.xml` del AAB): el manifiesto fusionado **incluye** `com.google.android.gms.permission.AD_ID` (declarado explícitamente en `android/app/src/main/AndroidManifest.xml` y aportado también por `play-services-ads`). Otros permisos reales: `android.permission.INTERNET`, `android.permission.ACCESS_NETWORK_STATE`, `android.permission.ACCESS_WIFI_STATE` (NetInfo), `android.permission.WAKE_LOCK` (play-services-ads), `com.google.android.gms.permission.ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION` y `ACCESS_ADSERVICES_TOPICS` (play-services-ads, Privacy Sandbox) y `com.giutaca123.wikipotter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (AndroidX/AGP). Verificar la lista exacta con `aapt2 dump permissions` del APK.
+- **Error de Play «un artefacto activo no incluye AD_ID»**: el AAB 1.1.5 (versionCode 7) ya incluía el permiso, así que el error lo provoca un artefacto activo anterior (1.1.3/versionCode 5 o anteriores, sin AdMob). Se resuelve subiendo la 1.1.6 (versionCode 8) a **todas** las pistas activas que aún tengan una versión anterior (Producción y cualquier pista de pruebas), o desactivando las versiones antiguas de las pistas de pruebas; la declaración de ID de publicidad es de la app, no de una versión concreta, y Play la vuelve a evaluar con el AAB nuevo.
 - El manifest de release lleva `<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-5852919395698907~9771160063"/>` (App ID **real** de AdMob de WikiPotter, el mismo que `app.json` → `react-native-google-mobile-ads.android_app_id`; el bloque de banner real es `ca-app-pub-5852919395698907/6350789804`, en `src/config/ads.ts` → `BANNER_AD_UNIT_ID`). Los IDs de prueba de Google (`ca-app-pub-3940256099942544…`) quedan solo como fallback de desarrollo si `BANNER_AD_UNIT_ID` está vacío y en el mock de Jest.
 - Historial: en la 1.1.4 y anteriores la declaración era **No** (sin anuncios ni SDK de publicidad); con AdMob pasa a **Sí** y hay que actualizar a la vez Data Safety (sección 7), «Contiene anuncios» (secciones 6 y 8) y `docs/privacidad.html` (ya actualizada).
 
@@ -136,16 +137,18 @@ Pregunta de Play: «¿Tu app usa un ID de publicidad? Esto incluye los SDK que t
 - [x] Crear en AdMob → «Unidades de anuncio» un **banner** para WikiPotter con el ID real `ca-app-pub-5852919395698907/6350789804`, pegado en `src/config/ads.ts` → `BANNER_AD_UNIT_ID` (si se deja vacío en desarrollo, usa el banner de prueba de Google `ca-app-pub-3940256099942544/6300978111`; el test de `AdBanner` comprueba que el ID configurado tiene formato real y no es el de prueba).
 - [ ] En AdMob → Privacidad y mensajería → «Mensajes» → «Mensajes de privacidad y de usuarios»: crear y publicar el mensaje **GDPR** (y **IDFA/EEA** si aplica) para que Google UMP muestre el formulario de consentimiento en el EEE/Reino Unido/Suiza. **Pendiente**: la app ya llama a `AdsConsent.requestInfoUpdate()` + `loadAndShowConsentFormIfRequired()` antes de inicializar el SDK y muestra «Opciones de privacidad de anuncios» cuando la normativa lo exige, pero sin el mensaje publicado en AdMob no habrá formulario en esas regiones.
 - [x] Recompilar y firmar la 1.1.5 con los IDs reales (`clean :app:packageDatedRelease`), verificar que `aapt2 dump xmltree` del manifiesto lleva el App ID real y probar en dispositivo antes de subirla.
+- [x] Recompilar y firmar la 1.1.6 (versionCode 8) con `com.google.android.gms.permission.AD_ID` declarado explícitamente en `AndroidManifest.xml` (`clean :app:packageDatedRelease`), verificar el permiso en el APK y en el manifiesto del AAB, y probar en dispositivo.
 
-**Al subir la 1.1.5 (versionCode 7) a Play Console:**
+**Al subir la 1.1.6 (versionCode 8) a Play Console:**
 
 - [ ] Confirmar correo de contacto
-- [ ] Subir el AAB 1.1.5 (`WikiPotter-v1.1.5-2026-12-26.aab`, versionCode 7) en Producción
-- [ ] Subir `WikiPotter-v1.1.5-2026-12-26-mapping.txt` como archivo de desofuscación en «App bundle explorer → Archivos de desofuscación» (si Play no lo detecta solo desde el AAB)
-- [ ] Comprobar que el AAB 1.1.5 incluye los símbolos nativos en `BUNDLE-METADATA/com.android.tools.build.debugsymbols/<abi>/lib*.so.sym` (240 archivos, 60 por ABI) y que Play no muestra la advertencia de código nativo sin símbolos. El zip `WikiPotter-v1.1.5-2026-12-26-native-debug-symbols.zip` queda como respaldo: si Play no detecta los del AAB, se sube en Play Console → App bundle explorer → versión 7 → pestaña «Descargas» → sección «Recursos» → flecha de carga de los símbolos de depuración
-- [ ] Pegar las notas de la versión 1.1.5 en «Novedades de esta versión» (aviso «Informa a los usuarios sobre las características de la versión»; texto en `release-notes.md` y en la sección 4)
+- [ ] Subir el AAB 1.1.6 (`WikiPotter-v1.1.6-2026-12-26.aab`, versionCode 8) en Producción
+- [ ] Subir la 1.1.6 también a cualquier pista de pruebas (interna/cerrada/abierta) que aún tenga activa una versión anterior a la 1.1.5 (sin `AD_ID`), o desactivar esas versiones antiguas: el error «Un archivo de manifiesto en uno de tus artefactos activos no incluye el permiso com.google.android.gms.permission.AD_ID» se refiere a esos artefactos activos
+- [ ] Subir `WikiPotter-v1.1.6-2026-12-26-mapping.txt` como archivo de desofuscación en «App bundle explorer → Archivos de desofuscación» (si Play no lo detecta solo desde el AAB)
+- [ ] Comprobar que el AAB 1.1.6 incluye los símbolos nativos en `BUNDLE-METADATA/com.android.tools.build.debugsymbols/<abi>/lib*.so.sym` (240 archivos, 60 por ABI) y que Play no muestra la advertencia de código nativo sin símbolos. El zip `WikiPotter-v1.1.6-2026-12-26-native-debug-symbols.zip` queda como respaldo: si Play no detecta los del AAB, se sube en Play Console → App bundle explorer → versión 8 → pestaña «Descargas» → sección «Recursos» → flecha de carga de los símbolos de depuración
+- [ ] Pegar las notas de la versión 1.1.6 en «Novedades de esta versión» (aviso «Informa a los usuarios sobre las características de la versión»; texto en `release-notes.md` y en la sección 4)
 - [ ] Confirmar que Play muestra el aviso de ReTrace/mapping como confirmación informativa (no es error ni advertencia; el AAB está bien configurado)
-- [ ] Verificar la tarjeta «Optimización de código DEX» (prioridad Baja) tras subir la 1.1.5: debe seguir mostrando R8 activo en optimización, ofuscación y reducción (≈60–66 %) y DEX de pocos MB. La sugerencia «Actualiza a la versión 9.0 del AGP» no se aplica con RN 0.73.6 (AGP 9 exige Gradle 9 y rompe el plugin de RN); con AGP 8.11.1, R8 full mode y `proguard-android-optimize.txt` la optimización ya está activa
+- [ ] Verificar la tarjeta «Optimización de código DEX» (prioridad Baja) tras subir la 1.1.6: debe seguir mostrando R8 activo en optimización, ofuscación y reducción (≈77–78 % con AdMob) y DEX de ~6,1 MB. La sugerencia «Actualiza a la versión 9.0 del AGP» no se aplica con RN 0.73.6 (AGP 9 exige Gradle 9 y rompe el plugin de RN); con AGP 8.11.1, R8 full mode y `proguard-android-optimize.txt` la optimización ya está activa
 - [ ] Pegar los 4 textos de las secciones 1–4 (sección 3 actualizada: bloque «• GRATIS Y SIN REGISTRO»)
 - [ ] Repasar `revision-play-console.md` para ver el estado de cada mensaje de Play Console
 - [ ] Subir icono 512, gráfico destacado y las 6 capturas
@@ -158,4 +161,4 @@ Pregunta de Play: «¿Tu app usa un ID de publicidad? Esto incluye los SDK que t
 
 **Versiones anteriores (si aún no se han hecho):**
 
-- [ ] Si el versionCode 5 (1.1.3) sigue mostrando la advertencia de símbolos nativos: subir `WikiPotter-v1.1.3-2026-12-26-native-debug-symbols.zip` en Play Console → App bundle explorer → versión 5 → «Descargas» → «Recursos» → símbolos de depuración; o subir directamente la 1.1.5
+- [ ] Si el versionCode 5 (1.1.3) sigue mostrando la advertencia de símbolos nativos: subir `WikiPotter-v1.1.3-2026-12-26-native-debug-symbols.zip` en Play Console → App bundle explorer → versión 5 → «Descargas» → «Recursos» → símbolos de depuración; o subir directamente la 1.1.6 (que además corrige el error de `AD_ID`)

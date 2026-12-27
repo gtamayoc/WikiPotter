@@ -14,8 +14,8 @@ apply plugin: "org.jetbrains.kotlin.android"
 
 // Versión y fecha de compilación: se usan en el manifiesto, en BuildConfig
 // y en el nombre de los artefactos de release (WikiPotter-v<X.Y.Z>-<aaaa-MM-dd>).
-def appVersionCode = 7
-def appVersionName = "1.1.5"
+def appVersionCode = 8
+def appVersionName = "1.1.6"
 def buildDate = new SimpleDateFormat("yyyy-MM-dd").format(new Date())
 
 // Copia las .so de release como tablas de símbolos (<abi>/lib*.so.sym) para que AGP las
