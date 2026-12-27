@@ -107,7 +107,17 @@ Respuestas coherentes con `docs/privacidad.html` y el `AndroidManifest.xml`:
 - ¿Alguna parte requiere inicio de sesión? **No**: todas las funciones están disponibles sin cuenta.
 - Instrucciones para revisores: no hay datos de prueba que aportar; la app funciona directamente.
 
-## 10. Lista de verificación antes de publicar
+## 10. ID de publicidad (Play Console → Contenido de la app → ID de publicidad)
+
+Pregunta de Play: «¿Tu app usa un ID de publicidad? Esto incluye los SDK que tu app importa que usan ID de publicidad».
+
+- Respuesta: **No**.
+- Motivo: WikiPotter no muestra anuncios, no usa analítica publicitaria ni importa ningún SDK de anuncios o medición (dependencias: React Native 0.73.6, React Navigation, AsyncStorage, NetInfo, axios, zustand, gesture-handler, safe-area-context, screens).
+- Evidencia en el AAB/APK 1.1.4 (`aapt2 dump permissions`): el manifiesto fusionado **no** incluye `com.google.android.gms.permission.AD_ID`. Permisos reales: `android.permission.INTERNET`, `android.permission.ACCESS_NETWORK_STATE`, `android.permission.ACCESS_WIFI_STATE` (NetInfo) y `com.giutaca123.wikipotter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (generado por AndroidX/AGP).
+- Con targetSdk 36 (Android 13+) Play solo bloquea versiones si se declara **Sí** y falta el permiso `AD_ID`. Al declarar **No** no hay que añadir el permiso, no hay que marcar ningún motivo (Funciones de la app, Estadísticas, Comunicaciones del desarrollador, Publicidad o marketing, Seguridad/cumplimiento, Personalización, Administración de la cuenta) ni **Desactiva los errores de la versión**.
+- Si en el futuro se añaden anuncios (p. ej. Google AdMob / `play-services-ads`): cambiar la declaración a **Sí**, marcar el motivo correspondiente (normalmente «Publicidad o marketing»; añadir «Estadísticas» y «Personalización» si aplican); el SDK aporta el permiso `com.google.android.gms.permission.AD_ID` al manifiesto por fusión (o se declara en `AndroidManifest.xml`); actualizar la ficha de Data Safety (sección 7) y `docs/privacidad.html` antes de publicar esa versión.
+
+## 11. Lista de verificación antes de publicar
 
 - [ ] Confirmar correo de contacto
 - [ ] Subir el AAB 1.1.4 (versionCode 6) en Producción
@@ -122,4 +132,5 @@ Respuestas coherentes con `docs/privacidad.html` y el `AndroidManifest.xml`:
 - [ ] Subir icono 512, gráfico destacado y las 6 capturas
 - [ ] Pegar URL de política de privacidad y sitio web
 - [ ] Completar Data Safety (sección 7), clasificación de contenido (8) y acceso a la app (9)
+- [ ] Completar la declaración «ID de publicidad» (sección 10) respondiendo **No** (la app no tiene anuncios, analítica ni SDK que use el ID de publicidad y su manifiesto no lleva `com.google.android.gms.permission.AD_ID`)
 - [ ] Revisar países y publicar
