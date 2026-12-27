@@ -69,7 +69,7 @@ jobs:
         run: |
           cd android
           # android/gradlew local depende de gradle-distribution/ (ignorada en git); en CI se usa Gradle 8.13 instalado por setup-gradle
-          gradle -PreactNativeArchitectures=arm64-v8a :app:assembleRelease :app:bundleRelease --no-daemon --console=plain
+          gradle -PreactNativeArchitectures=arm64-v8a :app:assembleRelease :app:bundleRelease :app:nativeDebugSymbolsRelease --no-daemon --console=plain
 
       - name: Verificar firma de release y paquete
         shell: bash
@@ -78,9 +78,13 @@ jobs:
           APK=$(ls android/app/build/outputs/apk/release/WikiPotter-v*.apk 2>/dev/null | head -1)
           AAB=android/app/build/outputs/bundle/release/app-release.aab
           MAPPING=android/app/build/outputs/mapping/release/mapping.txt
+          SYMBOLS=android/app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip
           test -s "$APK" || { echo "::error::No se encontró el APK versionado en android/app/build/outputs/apk/release/"; exit 1; }
           test -s "$AAB" || { echo "::error::No se encontró el AAB en android/app/build/outputs/bundle/release/"; exit 1; }
           test -s "$MAPPING" || { echo "::error::No se encontró el archivo de desofuscación de R8 (mapping.txt)"; exit 1; }
+          test -s "$SYMBOLS" || { echo "::error::No se encontró el archivo de símbolos nativos (native-debug-symbols.zip)"; exit 1; }
+          unzip -Z1 "$SYMBOLS" > /tmp/native-debug-symbols-list.txt
+          grep -qE '^arm64-v8a/lib.*\.so$' /tmp/native-debug-symbols-list.txt || { echo "::error::native-debug-symbols.zip no tiene las .so por ABI en la raíz"; exit 1; }
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           APKSIGNER=$(find "$SDK/build-tools" -maxdepth 2 -name apksigner -type f 2>/dev/null | sort -V | tail -1)
           AAPT2=$(find "$SDK/build-tools" -maxdepth 2 -name aapt2 -type f 2>/dev/null | sort -V | tail -1)
@@ -108,10 +112,11 @@ jobs:
       - name: Generar checksums
         run: |
           cd android/app/build/outputs
-          # Copia el mapping de R8 con el mismo nombre versionado que el APK para subirlo a Play
+          # Copia el mapping de R8 y los símbolos nativos con el mismo nombre versionado que el APK para subirlos a Play
           APK=$(ls apk/release/WikiPotter-v*.apk)
           cp mapping/release/mapping.txt "$(basename "$APK" .apk)-mapping.txt"
-          sha256sum apk/release/WikiPotter-v*.apk bundle/release/app-release.aab *-mapping.txt | sed 's#  .*/#  #' > SHA256SUMS.txt
+          cp native-debug-symbols/release/native-debug-symbols.zip "$(basename "$APK" .apk)-native-debug-symbols.zip"
+          sha256sum apk/release/WikiPotter-v*.apk bundle/release/app-release.aab *-mapping.txt *-native-debug-symbols.zip | sed 's#  .*/#  #' > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Publicar en GitHub Releases
@@ -125,4 +130,5 @@ jobs:
             android/app/build/outputs/apk/release/WikiPotter-v*.apk
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/*-mapping.txt
+            android/app/build/outputs/*-native-debug-symbols.zip
             android/app/build/outputs/SHA256SUMS.txt

@@ -71,19 +71,45 @@ android {
 }
 tasks.matching { it.name == 'preReleaseBuild' }.configureEach { dependsOn bundleRelease }
 
-// Copia el AAB (y el APK) de release con el nombre versionado + fecha en build/outputs/dist.
-// Las rutas estándar (app-release.aab / app-release.apk) se conservan para el CI.
+// Símbolos nativos para Play Console (aviso «código nativo sin símbolos de depuración»):
+// zip con las .so de release por ABI en la raíz (<abi>/lib*.so), ruta estándar
+// build/outputs/native-debug-symbols/release/native-debug-symbols.zip.
+// Las librerías precompiladas de RN/Hermes 0.73.6 ya vienen stripped en sus AAR, así que
+// AGP no puede extraer DWARF (extractReleaseNativeSymbolTables dice «already been stripped»
+// y queda vacío). Se empaquetan las mismas .so del AAB con su tabla de símbolos dinámica.
+def nativeDebugSymbolsRelease = tasks.register('nativeDebugSymbolsRelease', Zip) {
+    group = 'build'
+    description = 'Empaqueta las librerías nativas por ABI como archivo de símbolos para Play Console'
+    dependsOn 'mergeReleaseNativeLibs'
+    archiveFileName = 'native-debug-symbols.zip'
+    destinationDirectory = layout.buildDirectory.dir('outputs/native-debug-symbols/release')
+    from(layout.buildDirectory.dir('intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib')) {
+        include '**/*.so'
+    }
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+tasks.matching { it.name == 'assembleRelease' || it.name == 'bundleRelease' }.configureEach {
+    dependsOn nativeDebugSymbolsRelease
+}
+
+// Copia el AAB, el APK, el mapping y los símbolos nativos de release con el nombre versionado
+// + fecha en build/outputs/dist. Las rutas estándar (app-release.aab / app-release.apk) se
+// conservan para el CI.
 def datedReleaseDir = layout.buildDirectory.dir('outputs/dist')
 tasks.register('packageDatedRelease', Copy) {
     group = 'build'
-    description = 'Genera el AAB y el APK de release con versión y fecha en el nombre'
-    dependsOn 'assembleRelease', 'bundleRelease'
+    description = 'Genera el AAB, el APK, el mapping y los símbolos nativos de release con versión y fecha en el nombre'
+    dependsOn 'assembleRelease', 'bundleRelease', nativeDebugSymbolsRelease
     from(layout.buildDirectory.file("outputs/bundle/release/app-release.aab")) {
         rename { "WikiPotter-v${appVersionName}-${buildDate}.aab" }
     }
     from(layout.buildDirectory.file("outputs/apk/release/WikiPotter-v${appVersionName}-${buildDate}.apk"))
     from(layout.buildDirectory.file("outputs/mapping/release/mapping.txt")) {
         rename { "WikiPotter-v${appVersionName}-${buildDate}-mapping.txt" }
+    }
+    from(layout.buildDirectory.file("outputs/native-debug-symbols/release/native-debug-symbols.zip")) {
+        rename { "WikiPotter-v${appVersionName}-${buildDate}-native-debug-symbols.zip" }
     }
     into datedReleaseDir
 }
