@@ -70,6 +70,43 @@ docs/           Landing y política de privacidad (GitHub Pages)
 android/        Proyecto Gradle
 ```
 
+## Local Interface & Invariants
+
+- `App` (`[App.tsx:App]`): export por defecto; envuelve `AppNavigator` en `SafeAreaProvider` con `initialWindowMetrics`.
+- `index.js` (`[index.js]`): importa `react-native-gesture-handler` antes que nada y registra el componente raíz con el `name` de `package.json` (`"WikiPotter"`).
+- `babel.config.js` (`[babel.config.js]`): preset `module:@react-native/babel-preset`.
+- `metro.config.js` (`[metro.config.js]`): `getDefaultConfig(__dirname)` de `@react-native/metro-config`.
+- El nombre registrado en `index.js` debe coincidir con `getMainComponentName()` de `MainActivity` (`"WikiPotter"`) (`[android/app/src/main/java/com/giutaca123/wikipotter/MainActivity.kt:MainActivity.getMainComponentName]`).
+- `SafeAreaProvider` en `App` es obligatorio para los insets bajo edge-to-edge (targetSdk 36).
+
+## Subdirectories & System Boundaries
+
+- [src](./src/README.md) — código fuente TypeScript/React Native por capas (tipos, config, datos, servicios, store, componentes, navegación y pantallas).
+- [android](./android/README.md) — proyecto Gradle: construcción de APK/AAB, firma, R8 y puntos de entrada Kotlin.
+- [__mocks__](./__mocks__/README.md) — mock manual de Jest para `react-native-google-mobile-ads`.
+
+## Global Invariants
+
+- El paquete `com.giutaca123.wikipotter` está fijado en `android/app/build.gradle` (`namespace`/`applicationId`), el manifiesto, las fuentes Kotlin, `docs/privacidad.html` y Play; no se cambia ni se separa entre capas.
+- `versionCode`/`versionName` se definen al inicio de `android/app/build.gradle`; cada subida a Play exige incrementar `versionCode`.
+- `minSdkVersion` ≥ 24 y `compileSdkVersion`/`targetSdkVersion` ≥ 36 (requisitos de Play); `android:enableOnBackInvokedCallback="false"` obligatorio con React Native 0.73.
+- Cambiar el formato de la caché guardada exige subir `CACHE_VERSION` en `src/services/cache.ts` (la clave pasa a `wikipotter:cache:vN` y las anteriores se borran).
+- Los IDs reales de AdMob (`app.json` y `src/config/ads.ts`) deben ser del mismo publicador; cambiar `app.json` exige recompilar el APK/AAB.
+- Antes de cada commit: `node_modules/.bin/tsc --noEmit` sin errores y `npm test -- --runInBand` en verde.
+
+## Global Side Effects
+
+- Red: `GET https://hp-api.onrender.com/api/characters` y `/spells` vía Axios (timeout 30 s) y carga de fotos remotas de personajes.
+- Almacenamiento local: caché en AsyncStorage `wikipotter:cache:v2` con TTL de 24 h (`src/services/cache.ts`).
+- Anuncios: SDK de Google Mobile Ads + consentimiento UMP; banner solo al pie de `HomeScreen`.
+- Build: Gradle descarga dependencias y escribe APK/AAB, `mapping.txt` y símbolos nativos en `android/app/build/outputs/`.
+
+## System Verification
+
+- Run: `npm test -- --runInBand`
+- Types: `node_modules/.bin/tsc --noEmit`
+- Release Android: ver `android/README.md`.
+
 ## Documentación
 
 - `CLAUDE.md` — mapa del repositorio, estado actual y trampas conocidas.
