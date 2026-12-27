@@ -16,6 +16,7 @@ import NetInfo from '@react-native-community/netinfo';
 import {useAppStore} from '../store/useAppStore';
 import {getCharacters, getHouses, getSpells} from '../services/api';
 import {CharacterCard} from '../components/CharacterCard';
+import {AdBanner} from '../components/AdBanner';
 import {readCatalogCache, saveCatalogCache} from '../services/cache';
 
 export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> = ({navigation}) => {
@@ -222,6 +223,7 @@ export const HomeScreen: React.FC<StackScreenProps<RootStackParamList, 'Home'>> 
         initialNumToRender={12}
         windowSize={7}
       />
+      <AdBanner />
     </SafeAreaView>
   );
 };
