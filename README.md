@@ -8,7 +8,7 @@ App tipo wiki de Harry Potter para Android, gratis y en español: consulta **437
 
 ## Características
 
-- **Personajes**: casa, especie, varita, patronus, fecha de nacimiento (dd/mm/aaaa), actor y foto.
+- **Personajes**: casa, especie, varita, patronus, fecha de nacimiento (dd/mm/aaaa) y foto.
 - **Casas de Hogwarts**: fundador, animal, elemento, sala común, colores y miembros reales.
 - **Hechizos**: conjuro y descripción traducidos al español, con filtro por nombre.
 - **Sin conexión**: guarda la última descarga (caduca a las 24 h) y se actualiza sola al recuperar la red.
@@ -57,15 +57,15 @@ cd android && ./gradlew -PreactNativeArchitectures=arm64-v8a :app:bundleRelease
 ```
 src/
   components/   Componentes reutilizables
+  config/       ID del banner de AdMob
   screens/      Pantallas de la app
   navigation/   Navegación (stacks)
   services/     Servicios de API, caché y HTTP
   store/        Estado global (Zustand)
   data/         Catálogo de casas y traducciones de hechizos
-  utils/        Utilidades
-  assets/       Imágenes y fuentes
-  constants/    Constantes
   types/        Tipos TypeScript
+  assets/, backend/, constants/, frontend/, utils/   Vacías (sin código)
+__mocks__/      Mock manual de Jest para react-native-google-mobile-ads
 docs/           Landing y política de privacidad (GitHub Pages)
 android/        Proyecto Gradle
 ```
