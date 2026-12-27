@@ -112,6 +112,7 @@ Respuestas coherentes con `docs/privacidad.html` y el `AndroidManifest.xml`:
 - [ ] Confirmar correo de contacto
 - [ ] Subir el AAB 1.1.3 (versionCode 5) en Producción
 - [ ] Subir `WikiPotter-v1.1.3-2026-12-26-mapping.txt` como archivo de desofuscación en «App bundle explorer → Archivos de desofuscación» (si Play no lo detecta solo desde el AAB)
+- [ ] Subir `WikiPotter-v1.1.3-2026-12-26-native-debug-symbols.zip` en Play Console → App bundle explorer → versión → «Native debug symbols» (símbolos de depuración nativos) para cubrir la advertencia de código nativo sin símbolos
 - [ ] Pegar las notas de la versión 1.1.3 en «Novedades de esta versión» (aviso «Informa a los usuarios sobre las características de la versión»; texto en `release-notes.md` y en la sección 4)
 - [ ] Confirmar que Play muestra el aviso de ReTrace/mapping como confirmación informativa (no es error ni advertencia; el AAB está bien configurado)
 - [ ] Verificar la tarjeta «Optimización de código DEX» (prioridad Baja) tras subir la 1.1.3: debe mostrar ≈65–66 % en optimización, ofuscación y reducción, configuración de R8 detectada y DEX sin comprimir de ~2,9 MB (antes 1 % y 12 MB). La sugerencia «Actualiza a la versión 9.0 del AGP» no se aplica con RN 0.73.6 (AGP 9 exige Gradle 9 y rompe el plugin de RN); con AGP 8.11.1, R8 full mode y `proguard-android-optimize.txt` la optimización ya está activa
