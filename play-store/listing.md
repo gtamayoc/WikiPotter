@@ -1,4 +1,4 @@
-# Ficha de tienda — Google Play Console (WikiPotter 1.1.3)
+# Ficha de tienda — Google Play Console (WikiPotter 1.1.4)
 
 Textos listos para copiar y pegar en Play Console → **Crecimiento → Presencia en la tienda → Ficha de la tienda principal**. Todo en español (es-ES / es-419; idioma predeterminado de la ficha: **Español (España)** o **Español (Latinoamérica)**).
 
@@ -52,15 +52,15 @@ Aviso: WikiPotter es un proyecto no oficial hecho por fans, sin ánimo de lucro.
 
 2038 caracteres.
 
-## 4. Novedades de la versión 1.1.3 (máx. 500 caracteres)
+## 4. Novedades de la versión 1.1.4 (máx. 500 caracteres)
 
 Este es el texto que Play Console pide en «Novedades de esta versión» (aviso «Informa a los usuarios sobre las características de la versión»). También está en `play-store/release-notes.md`, junto con el historial de versiones.
 
 ```
-Versión 1.1.3: mejoras de compatibilidad con Android 16, app más ligera y rápida gracias a la optimización de código con R8 y botón Atrás corregido. Incluye el modo sin conexión con caché de 24 horas, aviso al perder la red y actualización automática al recuperarla, búsqueda instantánea de personajes, filtro de hechizos, descripciones en español y mejoras de accesibilidad.
+Versión 1.1.4: los símbolos de depuración nativos ya van incluidos en el paquete para que Google Play simbolice los fallos nativos y ANR. Mantiene todo lo de la 1.1.3: compatibilidad con Android 16, optimización con R8, botón Atrás corregido, modo sin conexión con caché de 24 horas, búsqueda instantánea, filtro de hechizos, descripciones en español y accesibilidad.
 ```
 
-375 caracteres.
+367 caracteres.
 
 ## 5. Recursos gráficos (en `play-store/`)
 
@@ -110,12 +110,13 @@ Respuestas coherentes con `docs/privacidad.html` y el `AndroidManifest.xml`:
 ## 10. Lista de verificación antes de publicar
 
 - [ ] Confirmar correo de contacto
-- [ ] Subir el AAB 1.1.3 (versionCode 5) en Producción
-- [ ] Subir `WikiPotter-v1.1.3-2026-12-26-mapping.txt` como archivo de desofuscación en «App bundle explorer → Archivos de desofuscación» (si Play no lo detecta solo desde el AAB)
-- [ ] Subir `WikiPotter-v1.1.3-2026-12-26-native-debug-symbols.zip` en Play Console → App bundle explorer → versión → «Native debug symbols» (símbolos de depuración nativos) para cubrir la advertencia de código nativo sin símbolos
-- [ ] Pegar las notas de la versión 1.1.3 en «Novedades de esta versión» (aviso «Informa a los usuarios sobre las características de la versión»; texto en `release-notes.md` y en la sección 4)
+- [ ] Subir el AAB 1.1.4 (versionCode 6) en Producción
+- [ ] Subir `WikiPotter-v1.1.4-2026-12-26-mapping.txt` como archivo de desofuscación en «App bundle explorer → Archivos de desofuscación» (si Play no lo detecta solo desde el AAB)
+- [ ] Comprobar que el AAB 1.1.4 ya incluye los símbolos nativos en `BUNDLE-METADATA/com.android.tools.build.debugsymbols/<abi>/lib*.so.sym` (240 archivos, 60 por ABI) y que Play no muestra la advertencia de código nativo sin símbolos. El zip `WikiPotter-v1.1.4-2026-12-26-native-debug-symbols.zip` queda como respaldo: si Play no detecta los del AAB, se sube en Play Console → App bundle explorer → versión 6 → pestaña «Descargas» → sección «Recursos» → flecha de carga de los símbolos de depuración
+- [ ] Si aún no se ha hecho con el versionCode 5 (1.1.3): subir `WikiPotter-v1.1.3-2026-12-26-native-debug-symbols.zip` en Play Console → App bundle explorer → versión 5 → «Descargas» → «Recursos» → símbolos de depuración para quitar la advertencia de esa versión; o subir directamente la 1.1.4
+- [ ] Pegar las notas de la versión 1.1.4 en «Novedades de esta versión» (aviso «Informa a los usuarios sobre las características de la versión»; texto en `release-notes.md` y en la sección 4)
 - [ ] Confirmar que Play muestra el aviso de ReTrace/mapping como confirmación informativa (no es error ni advertencia; el AAB está bien configurado)
-- [ ] Verificar la tarjeta «Optimización de código DEX» (prioridad Baja) tras subir la 1.1.3: debe mostrar ≈65–66 % en optimización, ofuscación y reducción, configuración de R8 detectada y DEX sin comprimir de ~2,9 MB (antes 1 % y 12 MB). La sugerencia «Actualiza a la versión 9.0 del AGP» no se aplica con RN 0.73.6 (AGP 9 exige Gradle 9 y rompe el plugin de RN); con AGP 8.11.1, R8 full mode y `proguard-android-optimize.txt` la optimización ya está activa
+- [ ] Verificar la tarjeta «Optimización de código DEX» (prioridad Baja) tras subir la 1.1.4: debe mostrar ≈65–66 % en optimización, ofuscación y reducción, configuración de R8 detectada y DEX sin comprimir de ~2,9 MB (antes 1 % y 12 MB). La sugerencia «Actualiza a la versión 9.0 del AGP» no se aplica con RN 0.73.6 (AGP 9 exige Gradle 9 y rompe el plugin de RN); con AGP 8.11.1, R8 full mode y `proguard-android-optimize.txt` la optimización ya está activa
 - [ ] Pegar los 4 textos de las secciones 1–4
 - [ ] Repasar `revision-play-console.md` para ver el estado de cada mensaje de Play Console
 - [ ] Subir icono 512, gráfico destacado y las 6 capturas
