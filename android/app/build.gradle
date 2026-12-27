@@ -1,13 +1,47 @@
 import java.text.SimpleDateFormat
+import com.android.build.api.artifact.MultipleArtifact
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
 
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 
 // Versión y fecha de compilación: se usan en el manifiesto, en BuildConfig
 // y en el nombre de los artefactos de release (WikiPotter-v<X.Y.Z>-<aaaa-MM-dd>).
-def appVersionCode = 5
-def appVersionName = "1.1.3"
+def appVersionCode = 6
+def appVersionName = "1.1.4"
 def buildDate = new SimpleDateFormat("yyyy-MM-dd").format(new Date())
+
+// Copia las .so de release como tablas de símbolos (<abi>/lib*.so.sym) para que AGP las
+// incruste en el AAB como BUNDLE-METADATA/com.android.tools.build.debugsymbols/<abi>/...
+// Las .so precompiladas de RN/Hermes 0.73.6 vienen stripped: extractReleaseNativeSymbolTables
+// no obtiene nada y esta tarea aporta las mismas .so del AAB con su tabla de símbolos dinámica.
+abstract class NativeSymbolTablesTask extends DefaultTask {
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getNativeLibs()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDir()
+
+    @TaskAction
+    void embed() {
+        File outDir = outputDir.get().asFile
+        outDir.deleteDir()
+        outDir.mkdirs()
+        nativeLibs.asFileTree.matching { include '**/*.so' }.files.each { File lib ->
+            File target = new File(new File(outDir, lib.parentFile.name), "${lib.name}.sym")
+            target.parentFile.mkdirs()
+            target.bytes = lib.bytes
+        }
+    }
+}
 
 def bundleDir = layout.buildDirectory.dir('generated/bundle')
 def bundleRelease = tasks.register('bundleReleaseJs', Exec) {
@@ -50,6 +84,11 @@ android {
         versionCode appVersionCode
         versionName appVersionName
         buildConfigField "String", "BUILD_DATE", "\"${buildDate}\""
+        ndk {
+            // Hace que el AAB incluya los símbolos nativos en BUNDLE-METADATA y desactiva el
+            // aviso de Play «código nativo sin símbolos de depuración» sin subida manual.
+            debugSymbolLevel 'SYMBOL_TABLE'
+        }
     }
     buildTypes {
         release {
@@ -71,27 +110,33 @@ android {
 }
 tasks.matching { it.name == 'preReleaseBuild' }.configureEach { dependsOn bundleRelease }
 
-// Símbolos nativos para Play Console (aviso «código nativo sin símbolos de depuración»):
-// zip con las .so de release por ABI en la raíz (<abi>/lib*.so), ruta estándar
-// build/outputs/native-debug-symbols/release/native-debug-symbols.zip.
-// Las librerías precompiladas de RN/Hermes 0.73.6 ya vienen stripped en sus AAR, así que
-// AGP no puede extraer DWARF (extractReleaseNativeSymbolTables dice «already been stripped»
-// y queda vacío). Se empaquetan las mismas .so del AAB con su tabla de símbolos dinámica.
-def nativeDebugSymbolsRelease = tasks.register('nativeDebugSymbolsRelease', Zip) {
-    group = 'build'
-    description = 'Empaqueta las librerías nativas por ABI como archivo de símbolos para Play Console'
-    dependsOn 'mergeReleaseNativeLibs'
-    archiveFileName = 'native-debug-symbols.zip'
-    destinationDirectory = layout.buildDirectory.dir('outputs/native-debug-symbols/release')
-    from(layout.buildDirectory.dir('intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib')) {
-        include '**/*.so'
+// Aporta las .so como tablas de símbolos (.so.sym) al artefacto NATIVE_SYMBOL_TABLES de AGP,
+// que PackageBundleTask incrusta en el AAB (BUNDLE-METADATA/com.android.tools.build.debugsymbols).
+androidComponents {
+    onVariants(selector().withBuildType('release')) { variant ->
+        def embedNativeSymbols = tasks.register("embedNativeSymbols${variant.name.capitalize()}", NativeSymbolTablesTask) {
+            group = 'build'
+            description = 'Incrusta las .so de release como símbolos (.so.sym) en el AAB para Play Console'
+            dependsOn 'mergeReleaseNativeLibs'
+            nativeLibs.from(layout.buildDirectory.dir('intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib'))
+        }
+        variant.artifacts.use(embedNativeSymbols)
+            .wiredWith({ task -> task.outputDir })
+            .toAppendTo(MultipleArtifact.NATIVE_SYMBOL_TABLES.INSTANCE)
     }
-    preserveFileTimestamps = false
-    reproducibleFileOrder = true
 }
-tasks.matching { it.name == 'assembleRelease' || it.name == 'bundleRelease' }.configureEach {
-    dependsOn nativeDebugSymbolsRelease
-}
+
+// Símbolos nativos para Play Console (aviso «código nativo sin símbolos de depuración»):
+// el AAB los lleva incrustados en BUNDLE-METADATA/com.android.tools.build.debugsymbols y,
+// al empaquetar el bundle, la tarea mergeReleaseNativeDebugMetadata de AGP consume
+// NATIVE_SYMBOL_TABLES (los <abi>/lib*.so.sym de embedNativeSymbolsRelease) y genera el
+// zip de respaldo build/outputs/native-debug-symbols/release/native-debug-symbols.zip
+// (<abi>/lib*.so.sym en la raíz) para subirlo a mano en «App bundle explorer → Descargas →
+// Recursos» si Play no detecta los del AAB. No se registra otra tarea Zip sobre esa ruta:
+// escribiría el mismo archivo que AGP y una la sobrescribiría a la otra.
+// Las librerías precompiladas de RN/Hermes 0.73.6 ya vienen stripped en sus AAR, así que
+// extractReleaseNativeSymbolTables no obtiene DWARF (dice «already been stripped») y quedan
+// las mismas .so del AAB con su tabla de símbolos dinámica.
 
 // Copia el AAB, el APK, el mapping y los símbolos nativos de release con el nombre versionado
 // + fecha en build/outputs/dist. Las rutas estándar (app-release.aab / app-release.apk) se
@@ -100,7 +145,7 @@ def datedReleaseDir = layout.buildDirectory.dir('outputs/dist')
 tasks.register('packageDatedRelease', Copy) {
     group = 'build'
     description = 'Genera el AAB, el APK, el mapping y los símbolos nativos de release con versión y fecha en el nombre'
-    dependsOn 'assembleRelease', 'bundleRelease', nativeDebugSymbolsRelease
+    dependsOn 'assembleRelease', 'bundleRelease'
     from(layout.buildDirectory.file("outputs/bundle/release/app-release.aab")) {
         rename { "WikiPotter-v${appVersionName}-${buildDate}.aab" }
     }
