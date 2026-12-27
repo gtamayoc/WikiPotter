@@ -1,4 +1,4 @@
-# Ficha de tienda — Google Play Console (WikiPotter 1.1.2)
+# Ficha de tienda — Google Play Console (WikiPotter 1.1.3)
 
 Textos listos para copiar y pegar en Play Console → **Crecimiento → Presencia en la tienda → Ficha de la tienda principal**. Todo en español (es-ES / es-419; idioma predeterminado de la ficha: **Español (España)** o **Español (Latinoamérica)**).
 
@@ -52,13 +52,15 @@ Aviso: WikiPotter es un proyecto no oficial hecho por fans, sin ánimo de lucro.
 
 2038 caracteres.
 
-## 4. Novedades de la versión 1.1.2 (máx. 500 caracteres)
+## 4. Novedades de la versión 1.1.3 (máx. 500 caracteres)
+
+Este es el texto que Play Console pide en «Novedades de esta versión» (aviso «Informa a los usuarios sobre las características de la versión»). También está en `play-store/release-notes.md`, junto con el historial de versiones.
 
 ```
-Versión 1.1.2: compatible con Android 16, app optimizada con R8 para ocupar menos espacio y botón Atrás corregido. Incluye lo de la 1.1.1: Android 7.0 como mínimo, modo sin conexión con caché de 24 horas, aviso al perder la red y actualización automática al recuperarla, búsqueda instantánea, filtro de hechizos, descripciones en español y accesibilidad.
+Versión 1.1.3: mejoras de compatibilidad con Android 16, app más ligera y rápida gracias a la optimización de código con R8 y botón Atrás corregido. Incluye el modo sin conexión con caché de 24 horas, aviso al perder la red y actualización automática al recuperarla, búsqueda instantánea de personajes, filtro de hechizos, descripciones en español y mejoras de accesibilidad.
 ```
 
-354 caracteres.
+375 caracteres.
 
 ## 5. Recursos gráficos (en `play-store/`)
 
@@ -108,10 +110,13 @@ Respuestas coherentes con `docs/privacidad.html` y el `AndroidManifest.xml`:
 ## 10. Lista de verificación antes de publicar
 
 - [ ] Confirmar correo de contacto
-- [ ] Subir el AAB 1.1.2 (versionCode 4) en Producción
-- [ ] Subir `WikiPotter-v1.1.2-2026-12-26-mapping.txt` como archivo de desofuscación en «App bundle explorer → Archivos de desofuscación» (si Play no lo detecta solo desde el AAB)
-- [ ] Verificar la tarjeta «Optimización de código DEX» (prioridad Baja) tras subir la 1.1.2: debe pasar de ofuscación 1 %, optimización `-`, reducción `-` y DEX de 12 MB a ≈65–66 % en optimización, ofuscación y reducción, configuración de R8 detectada y DEX sin comprimir de ~2,9 MB. La sugerencia «Actualiza a la versión 9.0 del AGP» no se aplica con RN 0.73.6 (AGP 9 exige Gradle 9 y rompe el plugin de RN); con AGP 8.11.1, R8 full mode y `proguard-android-optimize.txt` la optimización ya está activa
+- [ ] Subir el AAB 1.1.3 (versionCode 5) en Producción
+- [ ] Subir `WikiPotter-v1.1.3-2026-12-26-mapping.txt` como archivo de desofuscación en «App bundle explorer → Archivos de desofuscación» (si Play no lo detecta solo desde el AAB)
+- [ ] Pegar las notas de la versión 1.1.3 en «Novedades de esta versión» (aviso «Informa a los usuarios sobre las características de la versión»; texto en `release-notes.md` y en la sección 4)
+- [ ] Confirmar que Play muestra el aviso de ReTrace/mapping como confirmación informativa (no es error ni advertencia; el AAB está bien configurado)
+- [ ] Verificar la tarjeta «Optimización de código DEX» (prioridad Baja) tras subir la 1.1.3: debe mostrar ≈65–66 % en optimización, ofuscación y reducción, configuración de R8 detectada y DEX sin comprimir de ~2,9 MB (antes 1 % y 12 MB). La sugerencia «Actualiza a la versión 9.0 del AGP» no se aplica con RN 0.73.6 (AGP 9 exige Gradle 9 y rompe el plugin de RN); con AGP 8.11.1, R8 full mode y `proguard-android-optimize.txt` la optimización ya está activa
 - [ ] Pegar los 4 textos de las secciones 1–4
+- [ ] Repasar `revision-play-console.md` para ver el estado de cada mensaje de Play Console
 - [ ] Subir icono 512, gráfico destacado y las 6 capturas
 - [ ] Pegar URL de política de privacidad y sitio web
 - [ ] Completar Data Safety (sección 7), clasificación de contenido (8) y acceso a la app (9)
