@@ -1,4 +1,4 @@
-# Ficha de tienda — Google Play Console (WikiPotter 1.1.4)
+# Ficha de tienda — Google Play Console (WikiPotter 1.1.5)
 
 Textos listos para copiar y pegar en Play Console → **Crecimiento → Presencia en la tienda → Ficha de la tienda principal**. Todo en español (es-ES / es-419; idioma predeterminado de la ficha: **Español (España)** o **Español (Latinoamérica)**).
 
@@ -38,8 +38,8 @@ Encuentra personajes escribiendo solo unas letras de su nombre y filtra hechizos
 • FUNCIONA SIN CONEXIÓN
 ¿Estás en el metro, en un avión o sin datos? WikiPotter guarda la última descarga en tu teléfono y te muestra los personajes y hechizos igualmente. Al volver la conexión, se actualiza sola. La caché caduca a las 24 horas para mantener los datos al día.
 
-• LIGERA Y SIN EXTRAS
-Gratis, sin registro ni cuentas, sin anuncios y sin analítica. Solo pide dos permisos: internet (para descargar los datos) y estado de red (para avisarte cuando te quedas sin conexión). No accede a tus contactos, ubicación, cámara ni archivos.
+• GRATIS Y SIN REGISTRO
+Gratis, sin cuentas ni registro, y sin analítica propia. Se mantiene con un único anuncio discreto (banner de Google AdMob) al pie de la pantalla de inicio, sin anuncios a pantalla completa ni intersticiales. No accede a tus contactos, ubicación precisa, cámara ni archivos.
 
 • EN ESPAÑOL
 Interfaz, fechas (dd/mm/aaaa) y descripciones de los hechizos traducidas al español.
@@ -50,17 +50,17 @@ Los datos se obtienen en vivo de la API pública hp-api y se muestran con fines 
 Aviso: WikiPotter es un proyecto no oficial hecho por fans, sin ánimo de lucro. Harry Potter y sus personajes son propiedad de J. K. Rowling y Warner Bros. Entertainment; esta app no está afiliada ni patrocinada por ellos.
 ```
 
-2038 caracteres.
+2071 caracteres.
 
-## 4. Novedades de la versión 1.1.4 (máx. 500 caracteres)
+## 4. Novedades de la versión 1.1.5 (máx. 500 caracteres)
 
 Este es el texto que Play Console pide en «Novedades de esta versión» (aviso «Informa a los usuarios sobre las características de la versión»). También está en `play-store/release-notes.md`, junto con el historial de versiones.
 
 ```
-Versión 1.1.4: los símbolos de depuración nativos ya van incluidos en el paquete para que Google Play simbolice los fallos nativos y ANR. Mantiene todo lo de la 1.1.3: compatibilidad con Android 16, optimización con R8, botón Atrás corregido, modo sin conexión con caché de 24 horas, búsqueda instantánea, filtro de hechizos, descripciones en español y accesibilidad.
+Versión 1.1.5: añade un anuncio en formato banner, discreto y no invasivo, al pie de la pantalla de inicio para mantener la app gratis, con consentimiento de privacidad en Europa y opción para cambiar la elección. Incluye todo lo de la 1.1.4: compatibilidad con Android 16, optimización con R8, modo sin conexión, búsqueda instantánea, filtro de hechizos y descripciones en español.
 ```
 
-367 caracteres.
+382 caracteres.
 
 ## 5. Recursos gráficos (en `play-store/`)
 
@@ -81,24 +81,30 @@ Orden sugerido: 01 inicio, 02 personaje, 04 casa, 05 hechizos, 06 hechizo, 03 b�
 - **Categoría**: Entretenimiento (alternativa: Educación)
 - **Etiquetas** (máx. 5): Harry Potter, Wiki, Películas, Libros, Fantasía
 - **Tipo de app**: Aplicación (no juego)
-- **Gratis / con anuncios**: Gratis, **sin anuncios**
+- **Gratis / con anuncios**: Gratis, **con anuncios** (un único banner de Google AdMob al pie de la pantalla de inicio)
 - **Países**: los que elija el desarrollador (España y Latinoamérica como mercados naturales)
 
 ## 7. Formulario de Seguridad de los datos (Data Safety)
 
-Respuestas coherentes con `docs/privacidad.html` y el `AndroidManifest.xml`:
+Respuestas coherentes con `docs/privacidad.html`, el manifiesto fusionado del AAB/APK y la guía oficial de Google para el SDK de Google Mobile Ads («Provide data safety information», `developers.google.com/admob/android/privacy/play-data-disclosure`). La app usa el SDK mediante `react-native-google-mobile-ads` 14.2.0 → `com.google.android.gms:play-services-ads:23.2.0` y `com.google.android.ump:user-messaging-platform:3.0.0`.
 
-- ¿Tu app recopila o comparte alguno de los tipos de datos de usuario obligatorios? **No**.
-- Recopilación y uso de datos: **ningún tipo marcado** (no hay ubicación, información personal, financiera, mensajes, contactos, salud, archivos ni identificadores del dispositivo).
-- ¿Los datos se recopilan o comparten? **No** → el resto de secciones (cifrado en tránsito, eliminación de datos, prácticas de seguridad) queda deshabilitado; en «Prácticas de seguridad» marcar **No** en recopilación.
+- ¿Tu app recopila o comparte alguno de los tipos de datos de usuario obligatorios? **Sí** (el SDK de Google Mobile Ads recopila y comparte datos para mostrar y medir el banner).
+- Tipos de datos que hay que declarar (recopilados y compartidos, no opcionales, cifrados en tránsito con TLS; finalidades: **Publicidad o marketing**, **Estadísticas** y **Prevención de fraudes, seguridad y cumplimiento**):
+  - **Ubicación → Ubicación aproximada**: sí (derivada de la IP). Ubicación precisa: **No**.
+  - **Actividad en la app → Interacciones con la app**: sí (aperturas de la app, toques, vistas de anuncios).
+  - **Rendimiento de la app → Diagnósticos**: sí (registros de fallos, tiempo de inicio, tasa de cuelgues, consumo de energía).
+  - **Información e identificadores del dispositivo → ID de dispositivo u otros**: sí (ID de publicidad de Android, ID del conjunto de apps).
+  - Resto de tipos (información personal, financiera, salud y estado físico, mensajes, contactos, fotos y vídeos, archivos y documentos, calendario, historial de navegación web): **No**; WikiPotter no tiene cuentas ni analítica propia.
+- ¿Los datos se recopilan o comparten? **Sí** → indicar que se cifran en tránsito y que el usuario puede solicitar la eliminación: **No** hay cuentas ni datos de usuario almacenados por la app (la caché local se borra al desinstalar); para cambiar el consentimiento está el enlace «Opciones de privacidad de anuncios» (solo visible donde la normativa lo exige) y en Android se puede restablecer o eliminar el ID de publicidad.
 - ¿La app está dirigida a niños? Si se marca **Sí** se activa la política de Familias (requisitos extra). Recomendado: **No** (público general de 13 años en adelante).
-- La publicidad y la analítica de terceros: **No**.
-- Notas para la revisión (no visibles al público): «La app solo se conecta a la API pública hp-api.onrender.com para descargar datos de la wiki y a las URLs de imágenes que esa API devuelve. Guarda una caché local de 24 h (AsyncStorage). Sin cuentas, analítica ni publicidad.»
+- La publicidad y la analítica de terceros: **Publicidad: Sí** (Google AdMob: banner en la pantalla de inicio y consentimiento con Google UMP). **Analítica de terceros: Sí** (Google Mobile Ads mide los anuncios; no hay ninguna otra analítica).
+- Notas para la revisión (no visibles al público): «La app se conecta a la API pública hp-api.onrender.com para descargar datos de la wiki y a las URLs de imágenes que esa API devuelve; guarda una caché local de 24 h (AsyncStorage). Sin cuentas ni analítica propia. Muestra un único banner de Google AdMob al pie de la pantalla de inicio y, donde la normativa lo exige (EEE/Reino Unido), pide consentimiento con el formulario de Google UMP antes de cargar anuncios.»
 
 ## 8. Clasificación de contenido (cuestionario IARC)
 
 - Categoría: **Entretenimiento / Referencia**.
-- No hay contenido generado por el usuario, ni compras, ni ubicación, ni comunicación entre usuarios, ni juegos de azar.
+- No hay contenido generado por el usuario, ni compras, ni comunicación entre usuarios, ni juegos de azar.
+- **Anuncios**: la app **contiene anuncios** (un banner de Google AdMob en la pantalla de inicio); responder **Sí** en la pregunta del cuestionario IARC sobre anuncios y en Play Console → Contenido de la app → Anuncios.
 - Violencia: la app muestra texto sobre personajes y hechizos de ficción (incluye hechizos como «Avada Kedavra» descritos con palabras); responder con sinceridad (referencias fantásticas leves/no gráficas).
 - Resultado esperado: **Para todos (PEGI 3)** o **PEGI 7** según las respuestas; no hay contenido sexual, drogas, ni lenguaje sobrante.
 
@@ -111,26 +117,45 @@ Respuestas coherentes con `docs/privacidad.html` y el `AndroidManifest.xml`:
 
 Pregunta de Play: «¿Tu app usa un ID de publicidad? Esto incluye los SDK que tu app importa que usan ID de publicidad».
 
-- Respuesta: **No**.
-- Motivo: WikiPotter no muestra anuncios, no usa analítica publicitaria ni importa ningún SDK de anuncios o medición (dependencias: React Native 0.73.6, React Navigation, AsyncStorage, NetInfo, axios, zustand, gesture-handler, safe-area-context, screens).
-- Evidencia en el AAB/APK 1.1.4 (`aapt2 dump permissions`): el manifiesto fusionado **no** incluye `com.google.android.gms.permission.AD_ID`. Permisos reales: `android.permission.INTERNET`, `android.permission.ACCESS_NETWORK_STATE`, `android.permission.ACCESS_WIFI_STATE` (NetInfo) y `com.giutaca123.wikipotter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (generado por AndroidX/AGP).
-- Con targetSdk 36 (Android 13+) Play solo bloquea versiones si se declara **Sí** y falta el permiso `AD_ID`. Al declarar **No** no hay que añadir el permiso, no hay que marcar ningún motivo (Funciones de la app, Estadísticas, Comunicaciones del desarrollador, Publicidad o marketing, Seguridad/cumplimiento, Personalización, Administración de la cuenta) ni **Desactiva los errores de la versión**.
-- Si en el futuro se añaden anuncios (p. ej. Google AdMob / `play-services-ads`): cambiar la declaración a **Sí**, marcar el motivo correspondiente (normalmente «Publicidad o marketing»; añadir «Estadísticas» y «Personalización» si aplican); el SDK aporta el permiso `com.google.android.gms.permission.AD_ID` al manifiesto por fusión (o se declara en `AndroidManifest.xml`); actualizar la ficha de Data Safety (sección 7) y `docs/privacidad.html` antes de publicar esa versión.
+- Respuesta desde la 1.1.5 (versionCode 7): **Sí**.
+- Motivos que hay que marcar:
+  - **Publicidad o marketing** (mostrar y medir el banner de Google AdMob).
+  - **Estadísticas** (medición de anuncios e informes del SDK de Google Mobile Ads).
+  - **Seguridad, cumplimiento y prevención de fraudes** (detección de fraude y tráfico no válido).
+  - No marcar «Desactiva los errores de la versión»: el permiso `com.google.android.gms.permission.AD_ID` sí está en el manifiesto fusionado.
+- Motivo: WikiPotter integra Google AdMob mediante `react-native-google-mobile-ads` 14.2.0 → `com.google.android.gms:play-services-ads:23.2.0` y el SDK de consentimiento UMP `com.google.android.ump:user-messaging-platform:3.0.0`.
+- Evidencia en el AAB/APK 1.1.5 (`aapt2 dump permissions`): el manifiesto fusionado **incluye** `com.google.android.gms.permission.AD_ID` (aportado por `play-services-ads`). Otros permisos reales: `android.permission.INTERNET`, `android.permission.ACCESS_NETWORK_STATE`, `android.permission.ACCESS_WIFI_STATE` (NetInfo), `android.permission.WAKE_LOCK` (play-services-ads), `com.google.android.gms.permission.ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION` y `ACCESS_ADSERVICES_TOPICS` (play-services-ads, Privacy Sandbox) y `com.giutaca123.wikipotter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (AndroidX/AGP). Verificar la lista exacta con `aapt2 dump permissions` del APK.
+- El manifest de release lleva `<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>` (App ID de **prueba** de Google hasta sustituirlo por el real en `app.json`).
+- Historial: en la 1.1.4 y anteriores la declaración era **No** (sin anuncios ni SDK de publicidad); con AdMob pasa a **Sí** y hay que actualizar a la vez Data Safety (sección 7), «Contiene anuncios» (secciones 6 y 8) y `docs/privacidad.html` (ya actualizada).
 
 ## 11. Lista de verificación antes de publicar
 
+**Antes de compilar la versión definitiva (requiere cuenta de AdMob):**
+
+- [ ] Crear la app en AdMob (app «WikiPotter», plataforma Android, sin listar aún en tiendas) y obtener su **App ID** (`ca-app-pub-…~…`). Pegarlo en `app.json` → `react-native-google-mobile-ads.android_app_id` (ahora tiene el App ID de prueba `ca-app-pub-3940256099942544~3347511713`).
+- [ ] Crear en AdMob → «Unidades de anuncio» un **banner** para WikiPotter y pegar su ID (`ca-app-pub-…/…`) en `src/config/ads.ts` → `BANNER_AD_UNIT_ID` (vacío = usa el banner de prueba de Google `ca-app-pub-3940256099942544/6300978111`).
+- [ ] En AdMob → Privacidad y mensajería → «Mensajes» → «Mensajes de privacidad y de usuarios»: crear y publicar el mensaje **GDPR** (y **IDFA/EEA** si aplica) para que Google UMP muestre el formulario de consentimiento en el EEE/Reino Unido/Suiza. La app ya llama a `AdsConsent.requestInfoUpdate()` + `loadAndShowConsentFormIfRequired()` antes de inicializar el SDK y muestra «Opciones de privacidad de anuncios» cuando la normativa lo exige.
+- [ ] Recompilar y firmar la 1.1.5 con los IDs reales (`clean :app:packageDatedRelease`), verificar que `aapt2 dump xmltree` del manifiesto lleva el App ID real y probar en dispositivo antes de subirla.
+
+**Al subir la 1.1.5 (versionCode 7) a Play Console:**
+
 - [ ] Confirmar correo de contacto
-- [ ] Subir el AAB 1.1.4 (versionCode 6) en Producción
-- [ ] Subir `WikiPotter-v1.1.4-2026-12-26-mapping.txt` como archivo de desofuscación en «App bundle explorer → Archivos de desofuscación» (si Play no lo detecta solo desde el AAB)
-- [ ] Comprobar que el AAB 1.1.4 ya incluye los símbolos nativos en `BUNDLE-METADATA/com.android.tools.build.debugsymbols/<abi>/lib*.so.sym` (240 archivos, 60 por ABI) y que Play no muestra la advertencia de código nativo sin símbolos. El zip `WikiPotter-v1.1.4-2026-12-26-native-debug-symbols.zip` queda como respaldo: si Play no detecta los del AAB, se sube en Play Console → App bundle explorer → versión 6 → pestaña «Descargas» → sección «Recursos» → flecha de carga de los símbolos de depuración
-- [ ] Si aún no se ha hecho con el versionCode 5 (1.1.3): subir `WikiPotter-v1.1.3-2026-12-26-native-debug-symbols.zip` en Play Console → App bundle explorer → versión 5 → «Descargas» → «Recursos» → símbolos de depuración para quitar la advertencia de esa versión; o subir directamente la 1.1.4
-- [ ] Pegar las notas de la versión 1.1.4 en «Novedades de esta versión» (aviso «Informa a los usuarios sobre las características de la versión»; texto en `release-notes.md` y en la sección 4)
+- [ ] Subir el AAB 1.1.5 (`WikiPotter-v1.1.5-2026-12-26.aab`, versionCode 7) en Producción
+- [ ] Subir `WikiPotter-v1.1.5-2026-12-26-mapping.txt` como archivo de desofuscación en «App bundle explorer → Archivos de desofuscación» (si Play no lo detecta solo desde el AAB)
+- [ ] Comprobar que el AAB 1.1.5 incluye los símbolos nativos en `BUNDLE-METADATA/com.android.tools.build.debugsymbols/<abi>/lib*.so.sym` (240 archivos, 60 por ABI) y que Play no muestra la advertencia de código nativo sin símbolos. El zip `WikiPotter-v1.1.5-2026-12-26-native-debug-symbols.zip` queda como respaldo: si Play no detecta los del AAB, se sube en Play Console → App bundle explorer → versión 7 → pestaña «Descargas» → sección «Recursos» → flecha de carga de los símbolos de depuración
+- [ ] Pegar las notas de la versión 1.1.5 en «Novedades de esta versión» (aviso «Informa a los usuarios sobre las características de la versión»; texto en `release-notes.md` y en la sección 4)
 - [ ] Confirmar que Play muestra el aviso de ReTrace/mapping como confirmación informativa (no es error ni advertencia; el AAB está bien configurado)
-- [ ] Verificar la tarjeta «Optimización de código DEX» (prioridad Baja) tras subir la 1.1.4: debe mostrar ≈65–66 % en optimización, ofuscación y reducción, configuración de R8 detectada y DEX sin comprimir de ~2,9 MB (antes 1 % y 12 MB). La sugerencia «Actualiza a la versión 9.0 del AGP» no se aplica con RN 0.73.6 (AGP 9 exige Gradle 9 y rompe el plugin de RN); con AGP 8.11.1, R8 full mode y `proguard-android-optimize.txt` la optimización ya está activa
-- [ ] Pegar los 4 textos de las secciones 1–4
+- [ ] Verificar la tarjeta «Optimización de código DEX» (prioridad Baja) tras subir la 1.1.5: debe seguir mostrando R8 activo en optimización, ofuscación y reducción (≈60–66 %) y DEX de pocos MB. La sugerencia «Actualiza a la versión 9.0 del AGP» no se aplica con RN 0.73.6 (AGP 9 exige Gradle 9 y rompe el plugin de RN); con AGP 8.11.1, R8 full mode y `proguard-android-optimize.txt` la optimización ya está activa
+- [ ] Pegar los 4 textos de las secciones 1–4 (sección 3 actualizada: bloque «• GRATIS Y SIN REGISTRO»)
 - [ ] Repasar `revision-play-console.md` para ver el estado de cada mensaje de Play Console
 - [ ] Subir icono 512, gráfico destacado y las 6 capturas
-- [ ] Pegar URL de política de privacidad y sitio web
-- [ ] Completar Data Safety (sección 7), clasificación de contenido (8) y acceso a la app (9)
-- [ ] Completar la declaración «ID de publicidad» (sección 10) respondiendo **No** (la app no tiene anuncios, analítica ni SDK que use el ID de publicidad y su manifiesto no lleva `com.google.android.gms.permission.AD_ID`)
+- [ ] Pegar URL de política de privacidad (https://gtamayoc.github.io/WikiPotter/privacidad.html, ya actualizada con la sección de publicidad) y sitio web
+- [ ] Completar Data Safety (sección 7): **Sí** recopila/comparte; marcar Ubicación aproximada, Interacciones con la app, Diagnósticos e ID de dispositivo u otros; finalidades Publicidad o marketing, Estadísticas y Prevención de fraudes, seguridad y cumplimiento; cifrado en tránsito Sí; publicidad de terceros Sí (Google AdMob) y analítica de terceros Sí
+- [ ] Marcar «Contiene anuncios» en Contenido de la app → Anuncios y responder **Sí** en la pregunta de anuncios del cuestionario IARC (sección 8)
+- [ ] Completar la declaración «ID de publicidad» (sección 10) respondiendo **Sí** con los motivos «Publicidad o marketing», «Estadísticas» y «Seguridad, cumplimiento y prevención de fraudes», **sin** marcar «Desactiva los errores de la versión» (el manifiesto incluye `com.google.android.gms.permission.AD_ID`)
+- [ ] Completar acceso a la app (sección 9)
 - [ ] Revisar países y publicar
+
+**Versiones anteriores (si aún no se han hecho):**
+
+- [ ] Si el versionCode 5 (1.1.3) sigue mostrando la advertencia de símbolos nativos: subir `WikiPotter-v1.1.3-2026-12-26-native-debug-symbols.zip` en Play Console → App bundle explorer → versión 5 → «Descargas» → «Recursos» → símbolos de depuración; o subir directamente la 1.1.5
