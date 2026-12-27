@@ -3,6 +3,8 @@
 App Android tipo wiki de Harry Potter. React Native 0.73.6 (CLI, sin Expo) + TypeScript estricto.
 Datos en vivo desde la API pública hp-api (`https://hp-api.onrender.com/api`), con caché offline en AsyncStorage.
 
+EGM artifact directory: egm
+
 ## Comandos
 
 ```bash
