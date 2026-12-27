@@ -5,8 +5,8 @@ apply plugin: "org.jetbrains.kotlin.android"
 
 // Versión y fecha de compilación: se usan en el manifiesto, en BuildConfig
 // y en el nombre de los artefactos de release (WikiPotter-v<X.Y.Z>-<aaaa-MM-dd>).
-def appVersionCode = 4
-def appVersionName = "1.1.2"
+def appVersionCode = 5
+def appVersionName = "1.1.3"
 def buildDate = new SimpleDateFormat("yyyy-MM-dd").format(new Date())
 
 def bundleDir = layout.buildDirectory.dir('generated/bundle')
