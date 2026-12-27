@@ -9,6 +9,7 @@ import {TouchableOpacity} from 'react-native';
 import {AdsConsent, BannerAd, BannerAdSize, TestIds} from 'react-native-google-mobile-ads';
 import {AdBanner} from './AdBanner';
 import {initializeAds} from '../services/ads';
+import {BANNER_AD_UNIT_ID} from '../config/ads';
 
 const flush = async () => {
   await act(async () => {
@@ -42,7 +43,7 @@ test('no muestra nada hasta terminar la inicialización de anuncios', async () =
   expect(tree.root.findAllByType(BannerAd)).toHaveLength(1);
 });
 
-test('muestra el banner con el ID de prueba y tamaño adaptativo', async () => {
+test('muestra el banner con el ID configurado y tamaño adaptativo', async () => {
   let tree;
   await act(async () => {
     tree = renderer.create(<AdBanner />);
@@ -50,8 +51,13 @@ test('muestra el banner con el ID de prueba y tamaño adaptativo', async () => {
   await flush();
   const banner = tree.root.findByType(BannerAd);
   expect(initializeAds).toHaveBeenCalledTimes(1);
-  expect(banner.props.unitId).toBe(TestIds.BANNER);
+  expect(banner.props.unitId).toBe(BANNER_AD_UNIT_ID);
   expect(banner.props.size).toBe(BannerAdSize.ANCHORED_ADAPTIVE_BANNER);
+});
+
+test('el ID del banner es real de AdMob y no el de prueba de Google', () => {
+  expect(BANNER_AD_UNIT_ID).toMatch(/^ca-app-pub-\d{16}\/\d{10}$/);
+  expect(BANNER_AD_UNIT_ID).not.toBe(TestIds.BANNER);
 });
 
 test('si el anuncio falla al cargar se oculta sin dejar hueco', async () => {
