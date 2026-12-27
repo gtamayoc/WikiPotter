@@ -69,7 +69,7 @@ jobs:
         run: |
           cd android
           # android/gradlew local depende de gradle-distribution/ (ignorada en git); en CI se usa Gradle 8.13 instalado por setup-gradle
-          gradle -PreactNativeArchitectures=arm64-v8a :app:assembleRelease :app:bundleRelease :app:nativeDebugSymbolsRelease --no-daemon --console=plain
+          gradle -PreactNativeArchitectures=arm64-v8a :app:assembleRelease :app:bundleRelease --no-daemon --console=plain
 
       - name: Verificar firma de release y paquete
         shell: bash
@@ -84,7 +84,9 @@ jobs:
           test -s "$MAPPING" || { echo "::error::No se encontró el archivo de desofuscación de R8 (mapping.txt)"; exit 1; }
           test -s "$SYMBOLS" || { echo "::error::No se encontró el archivo de símbolos nativos (native-debug-symbols.zip)"; exit 1; }
           unzip -Z1 "$SYMBOLS" > /tmp/native-debug-symbols-list.txt
-          grep -qE '^arm64-v8a/lib.*\.so$' /tmp/native-debug-symbols-list.txt || { echo "::error::native-debug-symbols.zip no tiene las .so por ABI en la raíz"; exit 1; }
+          grep -qE '^arm64-v8a/lib.*\.so\.sym$' /tmp/native-debug-symbols-list.txt || { echo "::error::native-debug-symbols.zip no tiene los símbolos .so.sym por ABI en la raíz"; exit 1; }
+          unzip -Z1 "$AAB" > /tmp/aab-entries.txt
+          grep -qE '^BUNDLE-METADATA/com\.android\.tools\.build\.debugsymbols/arm64-v8a/lib.*\.so\.sym$' /tmp/aab-entries.txt || { echo "::error::El AAB no incluye los símbolos nativos en BUNDLE-METADATA/com.android.tools.build.debugsymbols"; exit 1; }
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           APKSIGNER=$(find "$SDK/build-tools" -maxdepth 2 -name apksigner -type f 2>/dev/null | sort -V | tail -1)
           AAPT2=$(find "$SDK/build-tools" -maxdepth 2 -name aapt2 -type f 2>/dev/null | sort -V | tail -1)
