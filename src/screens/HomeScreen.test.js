@@ -32,6 +32,7 @@ import React from 'react';
 import renderer, {act} from 'react-test-renderer';
 import {Text, TouchableOpacity} from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
+import {BannerAd} from 'react-native-google-mobile-ads';
 import {HomeScreen} from './HomeScreen';
 import {getCharacters, getHouses, getSpells} from '../services/api';
 import {readCatalogCache, saveCatalogCache} from '../services/cache';
@@ -215,6 +216,22 @@ test('NetInfo ignora eventos de conexión si nunca se perdió la red', async () 
     mockListeners[0]({isConnected: true});
   });
   expect(getCharacters).toHaveBeenCalledTimes(1);
+});
+
+test('muestra el banner de anuncios una sola vez en la pantalla de inicio', async () => {
+  const {tree} = await renderScreen();
+  await flush();
+  expect(tree.root.findAllByType(BannerAd)).toHaveLength(1);
+});
+
+test('el banner no aparece mientras carga o si falla la carga inicial', async () => {
+  getCharacters.mockRejectedValueOnce(new Error('sin red'));
+  const {tree} = await renderScreen();
+  await flush();
+  expect(texts(tree)).toContain(
+    'No se pudieron cargar los datos. Revisa tu conexión.',
+  );
+  expect(tree.root.findAllByType(BannerAd)).toHaveLength(0);
 });
 
 test('quita el listener de NetInfo al desmontar', async () => {
