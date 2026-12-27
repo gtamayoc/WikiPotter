@@ -1,7 +1,7 @@
 # Revisión de mensajes de Google Play Console
 
 Registro de los mensajes que Play Console devolvió al subir los AAB (versiones 1.1.0 a 1.1.5) y su estado.
-Actualizado: 26-12-2026 (versión 1.1.5, versionCode 7; banner de Google AdMob con consentimiento UMP → declaraciones de Play cambiadas a **Sí** en ID de publicidad, Data Safety y «Contiene anuncios»).
+Actualizado: 26-12-2026 (versión 1.1.5, versionCode 7; banner de Google AdMob con consentimiento UMP → declaraciones de Play cambiadas a **Sí** en ID de publicidad, Data Safety y «Contiene anuncios». La 1.1.5 se recompiló con los IDs **reales** de AdMob: App ID `ca-app-pub-5852919395698907~9771160063` y banner `ca-app-pub-5852919395698907/6350789804`).
 
 Leyenda: ✅ Cumplido · ℹ️ Informativo (no requiere acción) · ⚠️ Advertencia no bloqueante · ⏳ Pendiente / vigilancia
 
@@ -36,4 +36,5 @@ Leyenda: ✅ Cumplido · ℹ️ Informativo (no requiere acción) · ⚠️ Adve
 - [ ] Si Play rechaza los símbolos del AAB o el zip de respaldo por no contener DWARF (RN 0.73.6 publica las `.so` ya stripped), queda como advertencia no bloqueante; solo se resolvería recompilando el código nativo desde fuente o migrando a RN 0.78+.
 - [ ] Probar el APK en el dispositivo (`adb install -r`, arranque, navegación y logcat sin errores).
 - [ ] Confirmar en las dependencias (`package.json`: `react-native-google-mobile-ads`) y en el manifiesto fusionado (`aapt2 dump permissions` del APK: `com.google.android.gms.permission.AD_ID` y `ACCESS_ADSERVICES_*` presentes) que la declaración «ID de publicidad» = **Sí** con motivos «Publicidad o marketing», «Estadísticas» y «Seguridad, cumplimiento y prevención de fraudes» coincide con lo construido; desde 1.1.5 (versionCode 7) la app lleva AdMob. Rehacer a la vez Data Safety (Sí recopila y comparte; publicidad de terceros Sí) y «Contiene anuncios: Sí».
-- [ ] Antes de compilar la versión definitiva: sustituir los IDs de prueba de Google por los reales de AdMob (App ID en `app.json`, banner en `src/config/ads.ts`) y publicar el mensaje de consentimiento GDPR/IDFA en AdMob → Privacidad y mensajería. Con los IDs de prueba los anuncios no generan ingresos.
+- [x] Sustituir los IDs de prueba de Google por los reales de AdMob: App ID `ca-app-pub-5852919395698907~9771160063` en `app.json` y banner `ca-app-pub-5852919395698907/6350789804` en `src/config/ads.ts`; AAB/APK 1.1.5 recompilados y verificados (`aapt2 dump xmltree`: `com.google.android.gms.ads.APPLICATION_ID` = App ID real). Los IDs de prueba (`ca-app-pub-3940256099942544…`) quedan solo como fallback de desarrollo y en el mock de Jest.
+- [ ] Publicar el mensaje de consentimiento **GDPR** (y **IDFA/EEA** si aplica) en AdMob → Privacidad y mensajería → «Mensajes» → «Mensajes de privacidad y de usuarios». Sin ese mensaje, en el EEE/Reino Unido/Suiza no aparece el formulario UMP ni el enlace «Opciones de privacidad de anuncios» (la app ya los soporta). Fuera de esas regiones (p. ej. Perú) no hace falta para cargar anuncios.
